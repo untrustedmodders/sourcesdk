@@ -14,10 +14,11 @@ abstract_class CCSObserver_ObserverServicesVTable : public TBase
 {
 #ifdef CLIENT_DLL
 public:
-	// Whether a key binding of the observer goes through: true for the +/- form of one
-	// command and in some engine states; two other bindings send replay_stop instead and
-	// return false. The bindings compared are showscores, +attack, +attack2 and +jump.
-	virtual bool Unk_55( const char *pszBinding ) = 0;
+	// The replay part of HandleSpectatorKeyInput, which asks it first: true lets the binding
+	// through (the +/- form of one command, and in some engine states); two other bindings send
+	// replay_stop and return false. The bindings compared are showscores, +attack, +attack2 and
+	// +jump. Named by what it does
+	virtual bool HandleReplayKeyInput( const char *pszCurrentBinding ) = 0;
 #endif
 };
 

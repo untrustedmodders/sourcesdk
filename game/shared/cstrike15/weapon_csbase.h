@@ -114,10 +114,10 @@ public:
 	virtual void OnLand( float flVelocity ) = 0;
 	// Returns false; CCSWeaponBaseGun tests m_nZoomLevels
 	virtual bool HasZoom() = 0;
-	// Returns null or false in every class. Also false on the client. EquipWeapon of the weapon services switches to the new weapon only when this is false for the active one. Asked by EquipWeapon of the weapon services about the active weapon when it decides whether to switch to the new one
-	virtual bool Stub_410() = 0;
-	// Returns null or false in every class. Also false on the client. EquipWeapon of the weapon services asks it about the new weapon when it decides whether to switch to it. Asked by EquipWeapon of the weapon services about the new weapon when it decides whether to switch to it
-	virtual bool Stub_411() = 0;
+	// Returns false in every class, on the client too. When a human player picks up a weapon, the switch to it needs this false for the active weapon and CanAutoSwitchTo true for the new one. Named by its caller. Asked by EquipWeapon of the weapon services about the active weapon when it decides whether to switch to the new one
+	virtual bool PreventsAutoSwitchFrom() = 0;
+	// Returns false in every class, on the client too. When a human player picks up a weapon, the switch to it needs this true for it and PreventsAutoSwitchFrom false for the active weapon; a bot switches by its own rules. Named by its caller. Asked by EquipWeapon of the weapon services about the new weapon when it decides whether to switch to it
+	virtual bool CanAutoSwitchTo() = 0;
 	// Returns true; CBaseCSGrenade refuses during the throw animation (m_bThrowAnimating) and keeps the weapon in m_hSwitchToWeaponAfterThrow. SelectItem asks the active weapon with the weapon to switch to; a refusal stops the switch. Named by what it does. Asked by SelectItem of the weapon services about the weapon the player leaves
 	virtual bool AllowsSwitchTo( CBasePlayerWeapon *pNewWeapon ) = 0;
 	// Returns false; CBaseCSGrenade answers whether m_hSwitchToWeaponAfterThrow is the grenade itself, and SelectItem then deploys the active weapon again. Named by what it does. Asked by SelectItem of the weapon services

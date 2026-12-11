@@ -9,6 +9,7 @@
 
 class CBaseEntity;
 class CCommand;
+class CTraceFilter;
 
 //-----------------------------------------------------------------------------
 // CPlayer_ObserverServices, slots 23-37, on the client 30-54. See
@@ -45,18 +46,21 @@ public:
 	virtual bool ClientCommand( const CCommand &args ) = 0;
 
 #ifdef CLIENT_DLL
-	// Client slot 45. Turns the input of the local observer into commands: +attack into
-	// spec_next, +attack2 into spec_prev, +jump into spec_mode; CCSObserver_ObserverServices
-	// also handles +duck, the map overview, lastinv, invprev, invnext and slot keys.
-	virtual void Unk_45() = 0;
+	// Client slot 45. Turns a key binding of the local observer into a command: +attack into
+	// spec_next, +attack2 into spec_prev, +jump into spec_mode, and returns false for a key it
+	// swallows. CCSObserver_ObserverServices also handles +duck, the map overview, lastinv,
+	// invprev, invnext and the slot keys.
+	virtual bool HandleSpectatorKeyInput( const char *pszCurrentBinding ) = 0;
 
-	// Client slot 46. Empty in the base class; CCSObserver_ObserverServices compares the
-	// observer mode with the one it last saw and starts or stops the observer interpolation.
-	virtual void Unk_46() = 0;
+	// Client slot 46. The change callback of m_iObserverMode: empty in the base class;
+	// CCSObserver_ObserverServices compares the observer mode with the one it last saw and
+	// starts the observer interpolation when the view goes from in-eye to chase.
+	virtual void OnObserverModeChanged() = 0;
 
-	// Client slot 47. Fires spec_target_updated (userid, target) for the observer target;
-	// CCSObserver_ObserverServices updates the HUD panels of the observed player.
-	virtual void Unk_47() = 0;
+	// Client slot 47. The change callback of m_hObserverTarget: fires spec_target_updated
+	// (userid, target); CCSObserver_ObserverServices compares the target with the one it last
+	// saw and updates the HUD panels of the observed player.
+	virtual void OnObserverTargetChanged() = 0;
 
 	// OBSERVER_INTERP_NONE (0) in the base class; CCSObserver_ObserverServices returns
 	// m_obsInterpState while it interpolates observer changes
@@ -66,22 +70,21 @@ public:
 	// OBSERVER_INTERP_NONE while it interpolates observer changes
 	virtual bool IsInObserverInterpolation() = 0;
 
-	// Client slot 50. Returns a position for the target entity: the default view offset when
-	// there is no target or it is not a player pawn. Not overridden.
-	virtual void Unk_50() = 0;
+	// Client slot 50. The offset of the chase camera above the target: the dead view height of
+	// the view vectors when there is no target or it is not a player pawn. Not overridden.
+	virtual Vector GetChaseCamViewOffset( CBaseEntity *pTarget ) = 0;
 
-	// Client slot 51. Returns a trace filter (by value) for traces of the observer camera
-	// against the entity passed; CCSObserver_ObserverServices adds a flag to it.
-	virtual void Unk_51() = 0;
+	// Client slot 51. Returns (by value) the trace filter CalcChaseCamView traces the camera
+	// with, set up to skip the target entity; CCSObserver_ObserverServices adds a flag to it.
+	// Named by what it does
+	virtual CTraceFilter GetChaseCamTraceFilter( CBaseEntity *pTarget ) = 0;
 
-	// Client slots 52 and 53. Compute an observer view (origin, angles, FOV) from the target;
-	// CCSObserver_ObserverServices overrides both.
-	virtual void Unk_52( Vector &eyeOrigin, QAngle &eyeAngles, float &fov ) = 0;
-	virtual void Unk_53( Vector &eyeOrigin, QAngle &eyeAngles, float &fov ) = 0;
-
-	// Client slot 54. Takes two arguments; CCSObserver_ObserverServices also clears
-	// m_obsInterpState.
-	virtual void Unk_54() = 0;
+	// Client slots 52-54. The views CalcObserverView picks by the observer mode: chase, in-eye,
+	// and roaming (also used for the fixed mode). CCSObserver_ObserverServices overrides them;
+	// its CalcRoamingView also clears m_obsInterpState.
+	virtual void CalcChaseCamView( Vector &eyeOrigin, QAngle &eyeAngles, float &fov ) = 0;
+	virtual void CalcInEyeCamView( Vector &eyeOrigin, QAngle &eyeAngles, float &fov ) = 0;
+	virtual void CalcRoamingView( Vector &eyeOrigin, QAngle &eyeAngles, float &fov ) = 0;
 #endif
 };
 

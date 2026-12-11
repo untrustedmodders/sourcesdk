@@ -42,10 +42,10 @@ public:
 	virtual const char *GetParticleEffectName() = 0;
 	virtual const char *GetImpactParticleEffectName() = 0;
 	virtual float GetFlameLifetime() const = 0;
-	// 0.1 divided by the larger of a molotov or incendiary convar and 0.1, 1 once there are more than 63 flames; asked by InfernoThink when the fire spreads
-	virtual float Unk_276() = 0;
-	// A float convar of the molotov or the incendiary; asked by the burn damage
-	virtual float Unk_277() = 0;
+	// The interval of m_BookkeepingTimer (spread and expiry checks), asked by InfernoThink: 0.1 divided by the larger of the spread speed convar of the molotov or the incendiary (inferno_spread_speed_mult / _ct) and 0.1, 1 once there are more than 63 flames
+	virtual float GetBookkeepingInterval() = 0;
+	// inferno_velocity_factor of the molotov or inferno_velocity_factor_ct of the incendiary: scales the spread velocity of new flames
+	virtual float GetVelocityFactor() = 0;
 	virtual bool CanHarm( CBaseEntity *pEntity ) const = 0;
 	virtual float GetFlameSpreadDelay() = 0;
 };

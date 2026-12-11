@@ -19,7 +19,7 @@ public:
 	// The angles the object prefers while it is carried; CBreakableProp returns m_preferredCarryAngles
 	virtual QAngle PreferredCarryAngles() = 0;
 	// Empty by default, no class of the server overrides it
-	virtual void Unk_2() = 0;
+	virtual void Stub_2() = 0;
 };
 
 //-----------------------------------------------------------------------------

@@ -23,8 +23,8 @@ public:
 	virtual void Drop( const Vector &vecVelocity ) = 0;
 	// Empty in every class. On the client too. Called first by Drop and by the helper that removes a weapon (clears the touch function and thinks SUB_Remove), which CPlayer_ItemServices::RemoveAllItems uses for every weapon; OnRemovedFromOwner would be a guess
 	virtual void Stub_318() = 0;
-	// Returns true in every class. Returns true, and Equip then calls VPhysicsDestroyObject. Asked by Equip
-	virtual bool Stub_319() = 0;
+	// Returns true in every class; Equip calls VPhysicsDestroyObject when it answers true. Named by its caller. Asked by Equip
+	virtual bool ShouldDestroyPhysicsOnEquip() = 0;
 	// Returns true; CCSWeaponBase asks VisibleInWeaponSelection when the weapon has an owner
 	virtual bool CanBeSelected() = 0;
 	// Returns true; CCSWeaponBaseGun refuses in burst mode unless the weapon data has m_bAllowBurstHolster

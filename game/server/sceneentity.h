@@ -165,8 +165,8 @@ public:
 	virtual CBaseEntity *FindNamedActor( int nIndex ) = 0;
 	virtual CBaseEntity *FindNamedActor( CChoreoActor *pChoreoActor ) = 0;
 	virtual CBaseEntity *FindNamedActor( const char *pszName ) = 0;
-	// Looks the actor up in the actor dictionary for a target name, with a special case for !player, then finds that entity; asks FindMappedActor first
-	virtual CBaseEntity *Unk_295( CChoreoActor *pActor ) = 0;
+	// Asks FindMappedActor first; otherwise looks the actor up in m_AnchorNameMap and finds the entity of that target name ("!player" gives the local player when there is one). Named by what it does
+	virtual CBaseEntity *FindActorByAnchorName( CChoreoActor *pActor ) = 0;
 	virtual CBaseEntity *FindNamedEntity( const char *pszName, CBaseEntity *pActor, bool bBaseFlexOnly, bool bUseClear ) = 0;
 	virtual CBaseEntity *FindNamedTarget( CUtlSymbolLarge iszTarget, bool bBaseFlexOnly ) = 0;
 	// Looks pszName up in m_ActorMap. Named by what it does

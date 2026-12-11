@@ -17,10 +17,10 @@ template < class TBase = CCSWeaponBaseVTable<> >
 abstract_class CBaseCSGrenadeVTable : public TBase
 {
 public:
-	// Returns false; while m_bIsHeldByPlayer, the pin is not pulled and m_fThrowTime is not set, starts to pull the pin with m_flThrowStrength 1 (primary) or 0 (secondary). PrimaryAttack returns it with false, SecondaryAttack with true. Never overridden
-	virtual bool Unk_437( bool bSecondary ) = 0;
-	// Empty; CMolotovGrenade and CIncendiaryGrenade override it with other empty bodies
-	virtual void Unk_438() = 0;
+	// Returns false; while m_bIsHeldByPlayer, the pin is not pulled and m_fThrowTime is not set, starts to pull the pin with m_flThrowStrength 1 (primary) or 0 (secondary), sends the pull animation event and sets m_bPinPulled. PrimaryAttack calls it with false, SecondaryAttack with true. Named by what it does
+	virtual bool PullPin( bool bSecondary ) = 0;
+	// Empty on the server, also in CMolotovGrenade and CIncendiaryGrenade, which override it; the client molotov and incendiary keep the held-molotov particle here while the pin is pulled
+	virtual void UpdateParticles() = 0;
 	virtual void ThrowGrenade() = 0;
 	// Returns false; the decoy, the flashbang, the HE and the smoke grenade return true, the molotov and the incendiary keep false
 	virtual bool DropLiveGrenadeWhenOwnerDies() = 0;

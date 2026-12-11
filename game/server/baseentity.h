@@ -112,8 +112,8 @@ public:
 	virtual void VPhysicsCollision( int nIndex, gamevcollisionevent_t *pEvent ) = 0;
 	// The collision sound, screen shake and dust; never overridden. Named by what it does
 	virtual void VPhysicsCollisionEffects( int nIndex, gamevcollisionevent_t *pEvent ) = 0;
-	// Empty in every class. The contact callback CPhysicsGameSystem::GameWorldInit registers with the physics world calls it on the entity of each body of a reporting contact, with the index of the body (0 or 1) and the contact.
-	virtual void Stub_81( int nIndex, const void *pContact ) = 0;
+	// Empty in every class. The contact callback CPhysicsGameSystem::GameWorldInit registers with the physics world calls it on the entity of each body of a reporting contact, with the index of the body (0 or 1) and the contact. Named by its caller
+	virtual void OnPhysicsContact( int nIndex, const void *pContact ) = 0;
 	virtual void UpdatePhysicsShadowToCurrentPosition( float flDeltaTime ) = 0;
 	virtual bool ForceVPhysicsCollide( CBaseEntity *pEntity ) = 0;
 	// Returns an empty handle in every class. CModelState::DoSetupPhysics uses it, when not empty, as the physics aggregate data instead of the one of the model and releases it through the physics system. The return value is an 8-byte reference-counted handle returned through a hidden pointer; CUtlString stands in for it in the ABI. Named by what it does
@@ -124,8 +124,8 @@ public:
 	virtual void UpdateActualMoveType() = 0;
 	// True for move type 5 (VPHYSICS), asked by SetAbsOrigin before it moves the physics; overridden by the ragdolls. Named by what it does
 	virtual bool IsPhysicsMoveType( uint8 nMoveType ) = 0;
-	// Returns null or false in every class. Every caller skips a position change when it returns true: SetAbsOrigin, the Pulse binding SetPosition and the transform update helpers
-	virtual bool Stub_88() = 0;
+	// Returns false in every class. Every caller skips a position change when it returns true: SetAbsOrigin, the Pulse binding SetPosition and the transform update helpers. Named by its callers
+	virtual bool BlocksPositionChange() = 0;
 	virtual Vector WorldSpaceCenter() const = 0;
 	// Empty; overridden by sprites and lights
 	virtual void ComputeWorldSpaceSurroundingBox( Vector *pWorldMins, Vector *pWorldMaxs ) = 0;
@@ -192,8 +192,8 @@ public:
 	virtual float GetHealthFraction() = 0;
 	// Asked by TakeDamage, 1 rejects the damage. Returns 0; CBaseModelEntity asks a method of its own by the life state
 	virtual int RejectDamage( const CTakeDamageInfo &info ) = 0;
-	// Empty, never overridden; TakeDamage calls it between RejectDamage and OnTakeDamage
-	virtual void ModifyDamage( CTakeDamageInfo &info ) = 0;
+	// Empty, never overridden. The helper of TakeDamage that turns the damage into lost health calls it with the result, once the damage dealt and the health lost are filled in from the info and before the fraction is carried over in m_flDamageAccumulator and the lethal / non-lethal damage flags are applied
+	virtual void ModifyDamage( CTakeDamageResult &result, const CTakeDamageInfo &info ) = 0;
 	// Called by TakeDamage with the damage that got through: VPhysicsTakeDamage unless a damage flag forbids it; CBaseModelEntity adds the wound decal and calls OnTakeDamage_Alive, _Dying or _Dead
 	virtual void OnTakeDamage( const CTakeDamageResult &result ) = 0;
 	// Tells the attacker through Event_KilledOther and returns true; the grenades and CBaseCombatCharacter return false
@@ -218,8 +218,8 @@ public:
 	// Empty in every class.
 	virtual void Stub_146() = 0;
 	virtual void Use( InputData_t *pInput ) = 0;
-	// Returns true in every class. the last check of CPlayer_UseServices::IsUseableEntity, which passes its pawn. Asked about doors and pawns the player looks at
-	virtual bool Stub_148( CBaseEntity *pPawn ) = 0;
+	// Returns true in every class. The last check of CPlayer_UseServices::IsUseableEntity, after the use capabilities of ObjectCaps: the entity is usable only when it answers true for the pawn of the services. Asked about doors and pawns the player looks at. Named by its caller
+	virtual bool CanBeUsedBy( CBaseEntity *pPawn ) = 0;
 	// Returns the same constant in every class. The constant is 1.0; no call on an entity found
 	virtual float Stub_149() = 0;
 	virtual void StartTouch( CBaseEntity *pOther ) = 0;

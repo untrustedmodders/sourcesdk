@@ -53,10 +53,11 @@ public:
 	virtual bool Stub_30() = 0;
 
 #ifdef CLIENT_DLL
-	// Client slot 35. Copies m_vecOldViewAngles into the angles passed when a flag of the pawn
-	// is set, or when a check of the pawn's entity index passes and CanBeFrozen returns true;
-	// stores the angles passed into m_vecOldViewAngles otherwise. Not overridden.
-	virtual void Unk_35( QAngle &angles ) = 0;
+	// Client slot 35. Keeps the view from turning while the pawn is frozen: copies
+	// m_vecOldViewAngles into the angles passed when FL_FROZEN is set on the pawn, or when a
+	// check of the pawn's entity index passes and CanBeFrozen returns true; stores the angles
+	// passed into m_vecOldViewAngles otherwise. Not overridden. Named by what it does
+	virtual void ApplyFrozenViewAngles( QAngle &angles ) = 0;
 #endif
 
 	// The footstep table entry of the pawn: "player" for a humanoid, "t_player" or "ct_player" in CS
@@ -146,9 +147,10 @@ public:
 	virtual void SetStepSoundTime( int iStepSoundTime, bool bWalking ) = 0;
 
 #ifdef CLIENT_DLL
-	// Client slot 60. Looks a sound event up by its name: hashes the lower-cased name and
-	// asks the sound system for the hash. CCSPlayer_MovementServices overrides it.
-	virtual void *Unk_60( void *pUnknown, const char *pszName ) = 0;
+	// Client slot 60. The surface properties of a surface name: hashes the lower-cased name and
+	// asks the physics for the surface. CCSPlayer_MovementServices first lets a footstep control
+	// volume around the origin replace the name.
+	virtual const CPhysSurfaceProperties *GetFootstepSurface( const Vector &vecOrigin, const char *pszSurfaceName ) = 0;
 #endif
 
 	// Empty in every class, on the client too; no caller on the server or the client

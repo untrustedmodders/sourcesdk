@@ -55,11 +55,11 @@ public:
 	// 75, or 5 with one player; CCSPlayerBase_CameraServices returns 10
 	virtual float GetMinFOV() = 0;
 
-	// Fills three values of the view setup right after CalcView; zero in every class
-	virtual void Unk_43( float *pUnknown1, float *pUnknown2, int *pUnknown3 ) = 0;
+	// Fills three values of the view setup right after CalcView; writes zeros in every class
+	virtual void Stub_43( float *pUnknown1, float *pUnknown2, int *pUnknown3 ) = 0;
 
-	// Fills two more values of the view setup after Unk_43; zero and false in every class
-	virtual void Unk_44( int *pUnknown, bool *pbUnknown ) = 0;
+	// Fills two more values of the view setup after Stub_43; writes zero and false in every class
+	virtual void Stub_44( int *pUnknown, bool *pbUnknown ) = 0;
 
 	// m_CurrentFog
 	virtual fogparams_t *GetFogParams() = 0;

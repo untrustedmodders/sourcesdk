@@ -19,8 +19,8 @@ abstract_class CFuncNavBlockerVTable : public TBase, public IPositionWatcher
 public:
 	// Updates the nav blocker when the watched entity moves. Overrides IPositionWatcher: a slot of this table on Linux only
 	virtual void NotifyPositionChanged( CBaseEntity *pEntity ) override = 0;
-	// Sets the solid flags of the collision property and updates the nav blocker
-	virtual void Unk_271() = 0;
+	// Spawn calls it last: sets up the static physics of the collision property (the call the CreateVPhysics of CFuncWall and other brushes make) and updates the collision bounds. CScriptNavBlocker only updates the bounds. Named by what it does
+	virtual void InitBlockerCollision() = 0;
 };
 
 //-----------------------------------------------------------------------------

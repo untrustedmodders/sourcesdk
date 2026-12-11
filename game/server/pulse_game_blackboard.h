@@ -16,7 +16,7 @@ abstract_class CPulseGameBlackboardVTable : public TBase, public IPulseInstanceO
 {
 public:
 	// Updates the networked blackboard when pulse/client_blackboards is on. Overrides IPulseInstanceObservableListener: a slot of this table on Linux only
-	virtual void Unk_0() override = 0;
+	virtual void OnObservableChanged() override = 0;
 };
 
 #endif // PULSE_GAME_BLACKBOARD_H

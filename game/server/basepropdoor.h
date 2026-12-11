@@ -76,8 +76,8 @@ public:
 	virtual void CalcOpenAngles() = 0;
 	// Rotation from m_angRotationClosed by m_flAjarAngle about the door axis. Named by what it does
 	virtual QAngle GetAjarAngles() = 0;
-	// Returns -1 in every class
-	virtual int Stub_348() = 0;
+	// Returns an invalid handle in every class. CheckDoorClear treats a blocker whose root move parent is the root move parent of this entity as no blocker. Named by its caller
+	virtual CEntityHandle GetDoorClearIgnoredEntity() = 0;
 };
 
 #endif // BASEPROPDOOR_H

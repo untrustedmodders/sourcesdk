@@ -21,8 +21,8 @@ class IRecipientFilter;
 abstract_class CAI_ExpresserSink
 {
 public:
-	// Returns false; no class overrides it
-	virtual bool Unk_0() = 0;
+	// Returns false in every class
+	virtual bool Stub_0() = 0;
 	// Empty
 	virtual void OnSpokeConcept( CAI_Concept concept, CRR_Response *pResponse ) = 0;
 	// Empty

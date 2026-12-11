@@ -16,6 +16,7 @@
 #include <tier0/utlvector.h>
 #include <schemasystem/schematypes.h>
 
+class CBaseEntity;
 class KeyValues3;
 
 //-----------------------------------------------------------------------------
@@ -82,23 +83,25 @@ public:
 // The shard manager seen by the shard physics. CShatterGlassShardMgr implements it as its
 // second base (after CDefSaveRestoreBlockHandler, eight bytes in): on Linux its overrides
 // also take slots of the main table, on Windows they stay in this table. Five slots on both
-// platforms, no virtual destructor. No name source was found; each comment says what the
-// manager's body does. The parameters are not recovered: the declarations describe the
-// slots, not how to call them.
+// platforms, no virtual destructor. The game reaches the manager through one global pointer to
+// this interface; the names are named by what the code does. Shards are kept in a map by their
+// handle (m_hShardHandle of the shard), looked up under the manager lock.
 //-----------------------------------------------------------------------------
 abstract_class IShatterGlassShardMgr
 {
 public:
-	// Reached only through the thunk of the second base; works on the manager
-	virtual void Unk_0() = 0;
-	// Takes the manager lock and updates the state of a shard by index
-	virtual void Unk_1() = 0;
-	// Null for index 0, otherwise looks the shard up under the manager lock
-	virtual void *Unk_2() = 0;
-	// Under the lock: asks the manager's own method first, then reads shard data
-	virtual void Unk_3() = 0;
-	// A count kept by the manager
-	virtual int Unk_4() = 0;
+	// Creates a shard of the pane (m_hParentPanel) split from the shard hParentShard (0 for none),
+	// gives it the next handle and adds it to the map; returns the handle
+	virtual uint32 CreateShard( CBaseEntity *pParentPanel, uint32 hParentShard ) = 0;
+	// Removes the shard of the handle from the map and deletes it; nothing for handle 0
+	virtual void RemoveShard( uint32 hShard ) = 0;
+	// The shard of the handle, null for handle 0 or an unknown handle. The const overload calls
+	// the other one; the pair takes Linux slots 2 and 3 in this order, MSVC puts them the other
+	// way round
+	virtual CShatterGlassShardVTable *GetShard( uint32 hShard ) = 0;
+	virtual const CShatterGlassShardVTable *GetShard( uint32 hShard ) const = 0;
+	// The number of shards in the map; ServerPostSimulate warns when it passes 2048
+	virtual int GetShardCount() = 0;
 };
 
 #endif // FUNC_SHATTERGLASS_H

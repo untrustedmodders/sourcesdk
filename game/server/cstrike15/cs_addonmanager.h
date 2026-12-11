@@ -15,6 +15,7 @@
 
 #include <tier0/utlvector.h>
 #include "steam/isteamugc.h"
+#include "resourcefile/resourcetype.h"
 
 #include <functional>
 
@@ -58,7 +59,7 @@ public:
 	// Loads the "whitelist_cvars" list of the addon whitelist KV3 file into a static symbol table;
 	// returns true
 	virtual bool Init() override;
-	// Releases m_pReleasedOnShutdown and deletes every request
+	// Destroys m_hResourceManifest and deletes every request
 	virtual void Shutdown() override;
 	// Both forward to an engine service (slot 53, and slots 54 and 55 on deactivate)
 	GS_EVENT( GameInit );
@@ -78,9 +79,9 @@ public:
 	// Named by what it holds: the outstanding UGC detail requests (CUGCDetailsRequest::m_bCompleted
 	// marks the ones to delete)
 	CUtlVector< CUGCDetailsRequest * > m_UGCDetailsRequests;
-	// Named by what the code does with it: Shutdown passes it to slot 25 of an engine interface and
+	// Named by what it holds: Shutdown passes it to IResourceSystem::DestroyResourceManifest and
 	// clears it; nothing in the server sets it
-	void *m_pReleasedOnShutdown;
+	HGameResourceManifest m_hResourceManifest;
 };
 
 #endif // CS_ADDONMANAGER_H

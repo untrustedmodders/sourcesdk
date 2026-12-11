@@ -30,8 +30,8 @@ struct DebugOverlayRecorderEntry_t;
 abstract_class CDebugOverlayFilterBase
 {
 public:
-	// Empty in the base and in every filter
-	virtual void Unk_0() = 0;
+	// Empty in the base and in every filter (the entity filter has an empty body of its own)
+	virtual void Stub_0() = 0;
 	// Named by what it does: "" in the base, the filter text in the entity filter
 	virtual const char *GetFilterString() = 0;
 	// Named by what it does: draws the common controls; the filters call it after their own
@@ -48,8 +48,9 @@ public:
 	virtual void Reset() = 0;
 	// Named by what it does: returns m_MatchingSnapshots
 	virtual CUtlVector< int > *GetMatchingSnapshots() = 0;
-	// Returns true in the base, false in the combined filter
-	virtual bool Unk_9() = 0;
+	// Named by what it does: true in the base and in every filter but the combined one, which
+	// returns false; no caller found
+	virtual bool IsSingleFilter() = 0;
 	virtual void FindAllMatchingSnapshots() = 0;
 
 public:

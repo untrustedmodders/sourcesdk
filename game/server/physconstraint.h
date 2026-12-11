@@ -105,7 +105,7 @@ abstract_class CPhysHingeVTable : public TBase, public IVPhysicsWatcher
 {
 public:
 	// Applies m_hingeFriction to the body when it is dynamic and the flag is set. Overrides IVPhysicsWatcher: a slot of this table on Linux only
-	virtual void Unk_2( IPhysicsBody *pBody, bool bAwake ) override = 0;
+	virtual void NotifyPhysicsBodyStateChanged( IPhysicsBody *pBody, bool bAwake ) override = 0;
 	// Overrides IVPhysicsWatcher: a slot of this table on Linux only
 	virtual void NotifyVPhysicsStateChanged( IPhysicsObject *pPhysics, CBaseEntity *pEntity, bool bAwake ) override = 0;
 };

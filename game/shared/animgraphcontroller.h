@@ -117,8 +117,8 @@ abstract_class IAnimGraphControllerModelReloadInfo
 {
 public:
 	// The only method: clears the reload flag of the controller, rebuilds its graph bindings and
-	// applies the saved parameters again
-	virtual void Unk_0() = 0;
+	// applies the saved parameters again. Named by what it does
+	virtual void ApplyModelReload() = 0;
 };
 
 // What CSkeletonAnimationController::SetupSequences fills (CSimSequenceSetup). Two slots on both
@@ -127,8 +127,8 @@ abstract_class ISequenceSetup
 {
 public:
 	virtual void AddAnimationDecode( float flWeight, int nSequence, const CAnimationDecodeOp *pOps, int nOpCount, const float *pPoseParameters, CEntityHandle hEntity ) = 0;
-	// Marks the setup used and adds a sequence by the entity handle
-	virtual void Unk_1( int nUnknown, CEntityHandle hEntity ) = 0;
+	// Marks the setup used and adds a sequence by the entity handle. Named by what it does
+	virtual void AddSequence( int nUnknown, CEntityHandle hEntity ) = 0;
 };
 
 //-----------------------------------------------------------------------------

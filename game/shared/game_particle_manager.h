@@ -17,14 +17,15 @@
 
 class CBaseEntity;
 class IGameMessageDelegateHook;
+class IRecipientFilter;
 class CUserMsg_ParticleManager_t;
 
 //-----------------------------------------------------------------------------
 // The particle manager of the game, 128 bytes on both platforms; hooks the CUserMsg_ParticleManager
 // message and sends the particle messages to the clients.
 //
-// Slot numbers in the Unk_ names are Windows indexes; on Linux the destructor takes two
-// slots, so every slot after it is one further. The creation info the create methods take
+// On Linux the destructor takes two slots, so every slot after it is one further than on
+// Windows. The creation info the create methods take
 // starts with the name of the particle system and holds the entity at offset 16; its type is
 // not reconstructed.
 //-----------------------------------------------------------------------------
@@ -56,14 +57,17 @@ public:
 	// just in time ("JustInTimeManifest"), and passes it on to the overload above.
 	virtual void CreateParticleEffectInternal( int nIndex, const void *pCreateInfo ) = 0;
 
-	// Sends a particle manager message to a recipient filter (the HLTV / demo path when recording one).
-	virtual void Unk_7() = 0;
+	// Sends a particle manager message to a recipient filter; while a demo is recorded a message for an
+	// empty filter is kept in a list of the manager instead. Named by what it does
+	virtual void SendParticleManagerMessage( IRecipientFilter *pFilter, const CUserMsg_ParticleManager_t *pMessage ) = 0;
 
-	// The attachment index of a name on a model entity (0 for other entities).
-	virtual void Unk_8() = 0;
+	// The attachment index of a name on the model of a model entity (0 for other entities or without
+	// a model). Named by what it does
+	virtual int LookupAttachment( CBaseEntity *pEntity, const char *pszAttachmentName ) = 0;
 
-	// The network form of an entity's handle (0xFFFFFF for none) that the messages carry.
-	virtual void Unk_9() = 0;
+	// The network form of an entity's handle that the messages carry (0xFFFFFF for none). Named by
+	// what it does
+	virtual uint32 GetNetworkEntityHandle( CBaseEntity *pEntity ) = 0;
 
 public:
 	// A particle the manager created, 32 bytes; one heap allocation per particle

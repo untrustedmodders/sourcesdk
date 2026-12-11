@@ -25,12 +25,12 @@ template < class TBase = CSoundOpvarSetPointBaseVTable<> >
 abstract_class CSoundOpvarSetOBBWindEntityVTable : public TBase
 {
 public:
-	// Box math on two vectors
-	virtual void Unk_239( void *pOut, const Vector &vecA, const Vector &vecB ) = 0;
+	// SetOpvarThink passes the listener position, m_vMins and m_vMaxs and takes the length of the result as the distance of the listener from the box, which places the wind between m_flWindMin and m_flWindMax; the box is the one of the entity's world transform. Named by what it does
+	virtual Vector ComputeDeltaToBox( const Vector &vecPoint, const Vector &vecMins, const Vector &vecMaxs ) = 0;
 	// Component-wise min/max. Named by what it does
 	virtual void ComputeMinsMaxs( const Vector &vecA, const Vector &vecB, Vector *pMins, Vector *pMaxs ) = 0;
-	// The z of a vector read through the entity, like the height of its origin
-	virtual float Unk_241() = 0;
+	// Returns the absolute angles of the entity (m_angAbsRotation of the scene node) by value. Named by what it does
+	virtual QAngle GetBoxAngles() = 0;
 };
 
 //-----------------------------------------------------------------------------

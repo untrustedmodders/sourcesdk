@@ -18,6 +18,7 @@
 #include "tier0/utlstring.h"
 #include "tier0/utlvector.h"
 #include "tier0/vertexkdtree.h"
+#include "resourcefile/resourcetype.h"
 
 //-----------------------------------------------------------------------------
 // The data of "<map>_c" (a KeyValues3 file with "header" { "version" } and
@@ -57,7 +58,7 @@ class CMapBombDamageGameSystem : public CAutoGameSystem
 public:
 	DECLARE_GAME_SYSTEM();
 
-	// Releases m_pLoadRequest
+	// Destroys m_hResourceManifest
 	GS_EVENT( GameShutdown );
 	// On a new map: clears the data and requests "<map>_c" from the map's vpk
 	GS_EVENT( GameActivate );
@@ -70,9 +71,9 @@ public:
 	CMapBombDamageData m_Data;
 	// Name of the map the data belongs to
 	CUtlString m_sMapName;
-	// The pending load of "<map>_c" (an engine file loading service request), released by
-	// GameShutdown
-	void *m_pLoadRequest;
+	// The manifest of "<map>_c" that GameActivate creates (IGameResourceService::CreateGameResourceManifest,
+	// with a completion callback that reads the data); GameShutdown destroys it
+	HGameResourceManifest m_hResourceManifest;
 };
 
 #endif // CSTRIKE15_CS_BOMB_DAMAGE_H

@@ -82,8 +82,8 @@ abstract_class CMarkupVolumeTaggedVTable : public TBase
 public:
 	// Draws the volume and its tags ("DISABLED") as debug overlay. Named by what it does
 	virtual void DrawTagsDebugOverlay( const Color &color, float flDuration ) = 0;
-	// Empty; called twice by the nav markup code, overridden by the _Nav classes
-	virtual void Unk_274() = 0;
+	// Empty in every class. The nav markup code calls it through CNavVolume::ForAreasOverlapping for every nav area in the volume and every tag flag of the volume, after it adds the flag to the attributes of the area. Named by its caller
+	virtual void OnNavAreaFlagged( void *pNavArea, const uint64 &nFlag ) = 0;
 	// Empty in every class
 	virtual void Stub_275() = 0;
 };

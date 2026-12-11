@@ -77,7 +77,7 @@ public:
 	// Creates the "Server Tick" overlay list (m_pOverlays), registers the visualizer, the input handler
 	// and the overlay listener, creates m_pUIContext ("debugoverlay")
 	GS_EVENT( GameActivate );
-	// Undoes GameActivate (also destroys m_hInputWindow, m_pSceneObject and m_pSecondaryOverlays)
+	// Undoes GameActivate (also destroys m_hInputWindow, m_pPersistentOverlays and m_pSecondaryOverlays)
 	GS_EVENT( GameDeactivate );
 	// Empty
 	GS_EVENT( PreSpawnGroupLoad );
@@ -128,8 +128,9 @@ public:
 	void *m_pClearedOnActivate;
 	// A second overlay list the visualizer forwards to when set
 	ISceneViewDebugOverlays *m_pSecondaryOverlays;
-	// A scene object of the overlay UI, removed from its layer and destroyed on GameDeactivate
-	void *m_pSceneObject;
+	// A persistent overlay list: GameDeactivate hands it to an engine service, then destroys it
+	// (ISceneSystem::DestroyPersistentSceneViewDebugOverlayList). Named by what it holds
+	ISceneViewDebugOverlays *m_pPersistentOverlays;
 	// Overlays recorded for the history, handed to the renderer (or freed) by FlushDrawHistory
 	CUtlVector< CDebugDrawHistoryData * > m_PendingDrawHistory;
 	CThreadFastMutex m_PendingDrawHistoryMutex;

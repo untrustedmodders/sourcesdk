@@ -20,10 +20,10 @@ template < class TBase = CCSWeaponBaseVTable<> >
 abstract_class CC4VTable : public TBase
 {
 public:
-	// Empty in every class
-	virtual void Stub_437() = 0;
-	// Empty in every class
-	virtual void Stub_438() = 0;
+	// Empty on the server; the client starts the dropped or holstered light particle of the bomb on its led attachment
+	virtual void SetActiveLightEffect( int nEffect ) = 0;
+	// Empty on the server, called before the bomb is reset to its last held position; the client removes the light particle
+	virtual void ClearActiveLightEffect() = 0;
 };
 
 //-----------------------------------------------------------------------------

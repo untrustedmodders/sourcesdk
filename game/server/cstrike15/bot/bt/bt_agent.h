@@ -124,8 +124,9 @@ public:
 	virtual bool SupportsInventory() = 0;
 	// The first weapon of the pawn whose slot is nSlot.
 	virtual CBasePlayerWeapon *Weapon_GetSlot( int nSlot ) = 0;
-	// The weapon of the pawn whose name (the weapon's GetName) is pszName.
-	virtual CBasePlayerWeapon *Unk_64( const char *pszName ) = 0;
+	// The weapon of the pawn whose name (the weapon's GetName) is pszName, compared without case;
+	// CBtActionEquipItem selects it. Named by what it does
+	virtual CBasePlayerWeapon *Weapon_FindByName( const char *pszName ) = 0;
 	// The weapon of the pawn whose class name is pszWeapon.
 	virtual CBasePlayerWeapon *Weapon_OwnsThisType( const char *pszWeapon ) = 0;
 	virtual bool HasDefuser() = 0;
@@ -133,8 +134,9 @@ public:
 	virtual bool DoEquip( CBasePlayerWeapon *pWeapon ) = 0;
 	virtual void DropWeapon( CBasePlayerWeapon *pWeapon ) = 0;
 	virtual CCSWeaponBase *GetActiveCSWeapon() = 0;
-	// Looks nKey up in a tree map of the active weapon's data.
-	virtual bool Unk_71( const uint64 &nKey ) = 0;
+	// Looks nKey up in a tree map of the active weapon's data and returns the flag stored with
+	// it, false without an active weapon or for a key not in the map. Named by what it does
+	virtual bool GetActiveWeaponDataFlag( const uint64 &nKey ) = 0;
 	// The field of view of the camera is narrower than its default.
 	virtual bool IsZoomed() = 0;
 	virtual CBasePlayerWeapon *GetWeapon( int i ) = 0;
@@ -146,9 +148,9 @@ public:
 	// pOther looks towards the agent: the forward of its eye angles plus its view punch points
 	// away from the agent's direction to it.
 	virtual bool IsPlayerFacingMe( CCSPlayerPawn *pOther ) = 0;
-	// Returns true. CBtActionMoveTo asks it before the avoid methods below and skips them on
-	// false, like the Supports methods, but no warning names it.
-	virtual bool Unk_78() = 0;
+	// Returns true in the only implementation. CBtActionMoveTo asks it before the avoid methods
+	// below and skips them on false, like the Supports methods, but no warning names it.
+	virtual bool Stub_78() = 0;
 	// When the bot started to make way for a higher priority player.
 	virtual float GetAvoidTimestamp() = 0;
 	// The handle of the player the bot makes way for.

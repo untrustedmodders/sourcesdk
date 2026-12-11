@@ -14,8 +14,8 @@ template < class TBase = CBaseCSGrenadeProjectileVTable<> >
 abstract_class CHEGrenadeProjectileVTable : public TBase
 {
 public:
-	// Returns 5 in every class
-	virtual int Stub_324() = 0;
+	// Returns 5 in every class: the seconds Detonate keeps the projectile before SUB_Remove. Named by its caller
+	virtual int GetRemoveDelayAfterDetonate() = 0;
 	virtual const char *GetParticleSystemName( int pointContents, surfacedata_t *pData ) = 0;
 };
 

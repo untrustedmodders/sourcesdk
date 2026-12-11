@@ -37,8 +37,8 @@ public:
 	virtual void OnSequenceFinished( bool bUnknown ) = 0;
 	// Overridden by CDynamicProp, CBasePropDoor and CBasePlayerWeapon
 	virtual void HandleAnimEvent( animevent_t *pEvent ) = 0;
-	// Empty in every class, on the client too; IChoreoServices::CineCleanup calls it with its own argument on the entity AsBaseAnimGraph returns, then clears its target
-	virtual void Stub_281( bool bCanceled ) = 0;
+	// Empty in every class, on the client too; IChoreoServices::CineCleanup calls it with its own argument on the entity AsBaseAnimGraph returns, then clears its target. Named by its caller
+	virtual void OnCineCleanup( bool bCanceled ) = 0;
 	// Allocates a CGameChoreoServices; never overridden. Named by what it does
 	virtual void *CreateChoreoServices() = 0;
 	// An AnimationAlgorithm_t, which the animation controller stores in m_nAnimationAlgorithm: 2 (animation graph) here, CDynamicProp 1 or 2 by m_bUseAnimGraph, the weapons 3 in some gameplay animation states and 1 otherwise, CRagdollProp 0; the same on the client. Named by the member it fills
@@ -81,8 +81,8 @@ public:
 	virtual void OnAnimGraphEvaluated( void *pUpdateEntryData ) = 0;
 	// Called by the animation controller after it reset m_graphControllerManager and re-added the entity to the update list, when the algorithm is the animation graph; the base sets the global flag the caller checks, on the client C_Chicken and C_CSGO_PreviewPlayer recreate their graph controllers here. Named by its caller
 	virtual void OnGraphControllersReset() = 0;
-	// Empty in every class
-	virtual void Stub_303() = 0;
+	// Empty in every class of the server. The client calls the same slot on every anim graph entity after the graphs of a frame are updated, with m_flAnimTime in ticks, and C_CSPlayerPawn stores the state of its anim graph for that tick in a ring of four entries. Named by what the client body does
+	virtual void RecordAnimGraphHistory( int nAnimTick ) = 0;
 	// Returns null or false in every class
 	virtual void *Stub_304() = 0;
 	// Destroys and recreates the AG2 event consumers of the entity (CNmEventConsumerLegacy, Particle, Sound, Attributes, BodyGroup, Pulse); CCSPlayerPawn adds its own. C_CSPlayerPawn::AG2_CreateEventConsumers of the client RTTI

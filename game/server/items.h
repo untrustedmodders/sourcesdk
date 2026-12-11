@@ -45,10 +45,10 @@ template < class TBase = CItemVTable<> >
 abstract_class CItemGenericVTable : public TBase
 {
 public:
-	// Empty in every class
-	virtual void Stub_314() = 0;
-	// Plays the pickup effects for the player: m_hPickupParticleEffect and the sounds
-	virtual void Unk_315( CBaseEntity *pPlayer ) = 0;
+	// Empty in every class. The timeout of the item calls it after its script function, outputs and effects, right before it removes the item. Named by its caller
+	virtual void OnTimedOut() = 0;
+	// Picks the item up for the player: pickup particle, script function, sound, m_OnPickup with the player as activator, then removes the item. Named by what it does
+	virtual void Pickup( CBaseEntity *pPlayer ) = 0;
 };
 
 #endif // ITEMS_H

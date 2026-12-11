@@ -45,10 +45,10 @@ public:
 	virtual void FireOnDestructibleHitGroupDamageLevelChanged( const void *pArgs ) = 0;
 	// Never overridden
 	virtual void SetModelScale( float flScale ) = 0;
-	// Does nothing unless Stub_251 answers true; then it applies the negated contact impulses of the event back to the physics body when that body is dynamic. Called by VPhysicsCollision of CBreakable, CPhysicsProp and CShatterGlassShardPhysics; never overridden. The name of an earlier pass, which the body does not confirm
+	// Does nothing unless ShouldApplyDestructiblePartsImpulses answers true; then it applies the negated contact impulses of the event back to the physics body when that body is dynamic. Called by VPhysicsCollision of CBreakable, CPhysicsProp and CShatterGlassShardPhysics; never overridden. The name of an earlier pass, which the body does not confirm
 	virtual void VPhysicsCollisionDestructibleParts( int nIndex, gamevcollisionevent_t *pEvent ) = 0;
-	// Returns false in every class; VPhysicsCollisionDestructibleParts asks it first and does nothing while it is false
-	virtual bool Stub_251() = 0;
+	// Returns false in every class; VPhysicsCollisionDestructibleParts asks it first and applies the contact impulses back to the physics body only when it answers true. Named by its caller
+	virtual bool ShouldApplyDestructiblePartsImpulses() = 0;
 	// What RejectDamage asks first, whatever the life state: non-zero rejects the damage. The tank train and the rope answer by their flags. Named by what it does
 	virtual int RejectDamage_Common( const CTakeDamageInfo &info ) = 0;
 	// Called by OnTakeDamage before the life state methods; hands the damage to the destructible parts, CCSPlayerPawn records the damage and the bullet force. Named by what it does

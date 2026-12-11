@@ -20,8 +20,9 @@ abstract_class IGameMessageDelegateHook
 public:
 	// Removes the hook from the network message system when it is hooked and logs "%d unhooked %s"
 	virtual void Unhook() = 0;
-	// Sets m_bMarkedForDestruction, which Dispatch checks before it calls the delegate; no name source
-	virtual void Unk_1() = 0;
+	// Sets m_bMarkedForDestruction, which Dispatch checks before it calls the delegate. Named by what
+	// it does
+	virtual void MarkForDestruction() = 0;
 	// The id of the hooked message
 	virtual NetworkMessageId GetMessageId() const = 0;
 	// The name the network message system registered for that message
@@ -62,7 +63,7 @@ public:
 	// Cleared by the constructor; nothing else reads or writes it
 	bool m_bReserved;
 
-	// Set by Unk_1 before the owner unhooks and destroys the hook; Dispatch then drops the messages
+	// Set by MarkForDestruction before the owner unhooks and destroys the hook; Dispatch then drops the messages
 	bool m_bMarkedForDestruction;
 };
 

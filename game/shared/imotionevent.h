@@ -13,25 +13,32 @@ class IPhysicsBody;
 // conflict fixup of CBaseAnimGraph implement it as well.
 //
 // Virtual methods only, in the order of the game's table (6 slots on both platforms,
-// no destructor). Only Simulate has a name: the one large override of the table, which
-// applies the forces of the controller to a body.
+// no destructor). Simulate applies the forces of the controller to a body; the other names
+// are named by what the motion controller of the physics does with the slots: each step it
+// calls PreSimulate, then Simulate for every awake dynamic body and SimulateInactive for the
+// other bodies, then PostSimulate.
 //-----------------------------------------------------------------------------
 abstract_class IMotionEvent
 {
 public:
-	// Empty by default; CTriggerPhysics updates its controller here unless m_bDisabled
-	virtual void Unk_0() = 0;
-	// Empty by default; the ragdoll conflict fixup overrides it
-	virtual void Unk_1() = 0;
+	// Called once a step before the bodies. Empty by default; CTriggerPhysics updates its
+	// controller here unless m_bDisabled
+	virtual void PreSimulate() = 0;
+	// Called once a step after the bodies. Empty by default; the ragdoll conflict fixup
+	// overrides it
+	virtual void PostSimulate( float flDeltaTime ) = 0;
 	// Applies the forces of the controller to the body for one step. The first argument is
 	// not read by any implementation
 	virtual void Simulate( void *pUnknown, IPhysicsBody *pBody, float flDeltaTime ) = 0;
+	// Called for a body that is not an awake dynamic body, with the arguments of Simulate.
 	// Empty by default; CBuoyancyHelper updates the buoyancy of each body here
-	virtual void Unk_3() = 0;
-	// Empty in every implementation
-	virtual void Unk_4() = 0;
-	// Returns false by default; CPhysicsShake and the ragdoll conflict fixup return true
-	virtual bool Unk_5() = 0;
+	virtual void SimulateInactive( void *pUnknown, IPhysicsBody *pBody, float flDeltaTime ) = 0;
+	// Empty in every implementation; the motion controller forwards one of its slots to it
+	virtual void Stub_4() = 0;
+	// Asked when the event is set on a motion controller: true runs the simulation in the
+	// asynchronous post-tick job of the physics. Returns false by default; CPhysicsShake and the
+	// ragdoll conflict fixup return true
+	virtual bool ShouldSimulatePostTick() = 0;
 };
 
 #endif // IMOTIONEVENT_H

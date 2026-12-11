@@ -26,8 +26,8 @@ public:
 	virtual void GetWorldInTangents( CUtlVector< Vector > *pOut ) override = 0;
 	// Out-tangents in world space. Overrides IPhysicsSpline: a slot of this table on Linux only
 	virtual void GetWorldOutTangents( CUtlVector< Vector > *pOut ) override = 0;
-	// Evaluates the spline (a large function). Overrides IPhysicsSpline: a slot of this table on Linux only
-	virtual void Unk_5( int nUnknown, void *pUnknown1, void *pUnknown2, int *pUnknown3 ) override = 0;
+	// Finds the spline parameters of the two positions of the body and queues a node-passed event for every node between them. Overrides IPhysicsSpline: a slot of this table on Linux only
+	virtual void FireEventsOnBodyMovementAsync( uint32 nBody, const VectorWS &vecStart, const VectorWS &vecEnd, CUtlLeanVector< std::function< void() > > &events ) override = 0;
 	// Empty in every class; called four times by the path mover code
 	virtual void Stub_239() = 0;
 };

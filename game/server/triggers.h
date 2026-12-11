@@ -53,7 +53,7 @@ abstract_class CTriggerPhysicsVTable : public TBase, public IMotionEvent
 {
 public:
 	// Updates the motion controller unless m_bDisabled. Overrides IMotionEvent: a slot of this table on Linux only
-	virtual void Unk_0() override = 0;
+	virtual void PreSimulate() override = 0;
 	// Computes the forces the trigger applies to an object (the one large override of the interface). Overrides IMotionEvent: a slot of this table on Linux only
 	virtual void Simulate( void *pUnknown, IPhysicsBody *pBody, float flDeltaTime ) override = 0;
 };
