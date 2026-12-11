@@ -29,7 +29,6 @@ public:
 
 	virtual CUtlStringToken GetRenderingPipeline() = 0;
 
-	// Dota 2 2018 name
 	virtual bool GetMultisampleType() = 0;
 
 	virtual void GetSplitScreenViewport( const void *pViewport, int nSlot, void *pOutViewport ) = 0;
@@ -37,7 +36,6 @@ public:
 	virtual ISceneWorld *GetSceneWorld() = 0;
 	virtual bool IsFullyLoadedForPlayer( WorldGroupId_t hWorldGroupId, CSplitScreenSlot nSlot ) = 0;
 
-	// Dota 2 2018 name
 	virtual void *FindOrCreateWorldSession( const char *pszWorldName, void *pPrerequisite ) = 0;
 
 	virtual void LaunchAsyncBeginRenderingViewsJob( const EventClientPreOutput_t &event, bool bAddViews ) = 0;
@@ -50,7 +48,7 @@ public:
 	// Outside tools mode always true
 	virtual bool ShouldRender() = 0;
 
-	// Flag set by the client output event handler (Dota 2 2018 RenderCoordination_EngineIsRenderingThisFrame)
+	// Flag set by the client output event handler
 	virtual bool IsEngineRenderingThisFrame() = 0;
 };
 

@@ -14,8 +14,9 @@
 abstract_class IPulseInstanceObservableListener
 {
 public:
-	// CPulseGameBlackboard updates its networked blackboard here when pulse/client_blackboards is on
-	virtual void Unk_0() = 0;
+	// The only slot of the listener. CPulseGameBlackboard saves the state of its graph instance
+	// into its networked blackboard here when pulse/client_blackboards is on. Named by what it does
+	virtual void OnObservableChanged() = 0;
 };
 
 #endif // IPULSEINSTANCEOBSERVABLELISTENER_H

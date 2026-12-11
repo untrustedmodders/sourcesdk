@@ -19,6 +19,7 @@
 class CBufferString;
 class CKV3Arena;
 struct ResourceManifestDesc_t;
+struct ResourceFileHeader_t;
 
 enum SchemaHierarchyIteration_t
 {
@@ -145,7 +146,9 @@ public:
 	virtual bool RegisterClasses( const char* pszModuleName, const char* pszProjectName, CSchemaType** ppSchemaTypes, int, CSchemaClassInfo** ppClassInfos, CBufferString* pErrorStr ) = 0;
 	virtual void ValidateClasses( CSchemaClassInfo** ppClassInfos ) = 0;
 	
-	virtual bool ConvertOldIntrospectedResourceDataToKV3( void*, void*, void*, CKV3Arena*, const char* ) = 0;
+	// Reads the data through the introspection dictionary of the resource ( its NTRO and REDI blocks ) into the root
+	// of pArena; pszRootStructName defaults to the dictionary's first struct when NULL or empty
+	virtual bool ConvertOldIntrospectedResourceDataToKV3( const void *pData, size_t nDataSize, const ResourceFileHeader_t *pHeader, CKV3Arena *pArena, const char *pszRootStructName ) = 0;
 	virtual void FindClassesByMeta( const char* pszMetaName, SchemaHierarchyIteration_t iter_type, CUtlVector<const CSchemaClassInfo*> *classes ) = 0;
 	
 	virtual SchemaMetaInfoHandle_t<CSchemaType_Builtin> GetSchemaBuiltinType( SchemaBuiltinType_t eBuiltinType ) = 0;

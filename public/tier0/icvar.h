@@ -15,6 +15,7 @@
 #include "tier0/memalloc.h"
 #include "tier0/utlstring.h"
 #include "tier0/utlvector.h"
+#include "tier0/utlsymbol.h"
 #include "mathlib/vector4d.h"
 #include "convar.h"
 #include <cstdint>
@@ -40,8 +41,30 @@
 #define FOR_EACH_CONCOMMAND( iter ) for(ConCommandRef iter = icvar->FindFirstConCommand(); iter.IsValidRef(); iter = icvar->FindNextConCommand( iter ))
 
 
-struct ConVarSnapshot_t;
 class KeyValues;
+
+//-----------------------------------------------------------------------------
+// Saved values of the convars that carry every flag of m_nFlags (ICvar::TakeConVarSnapshot); convars with
+// FCVAR_SNAPSHOT_IGNORED are skipped. The values are strings packed into blocks of m_nBlockSize bytes.
+//-----------------------------------------------------------------------------
+struct ConVarSnapshot_t
+{
+	// Where the value of a convar is stored: m_ValueBlocks[ m_nBlock ] + m_nOffset
+	struct ValueLocation_t
+	{
+		int m_nBlock;
+		int m_nOffset;
+	};
+
+	// Indexed by the symbol of the convar name in m_ConVarNames
+	CUtlVector< ValueLocation_t > m_ValueLocations;
+	CUtlSymbolTable m_ConVarNames;
+	CUtlVector< char * > m_ValueBlocks;
+	int m_nBlockSize;
+	// Free bytes of the last block; a value is appended at offset m_nBlockSize - m_nBlockBytesFree
+	int m_nBlockBytesFree;
+	uint64 m_nFlags;
+};
 
 // Returns false to stop the iteration
 typedef std::function<bool( FnGenericChangeCallbackProvider_t, FnGenericChangeCallback_t )> FnCvarCallbacksReader_t;

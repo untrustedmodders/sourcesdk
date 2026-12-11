@@ -15,8 +15,17 @@
 #include "mathlib/vector.h"
 #include "playerslot.h"
 #include "splitscreenslot.h"
+#include "entity2/entityindex.h"
+#include "entitytypes.h"
 
-struct PostDataUpdateCall_t;
+// One entry of the engine's post data update call list, handed to IPrediction::PostNetworkDataReceived
+// after a packet of entities was read
+struct PostDataUpdateCall_t
+{
+	CEntityIndex m_iEnt;
+	// The engine also adds entries with the value 4 for entities that were preserved without changes
+	DataUpdateType_t m_UpdateType;
+};
 
 // Reason passed to the client prediction entry point.
 enum PredictionReason_t : int

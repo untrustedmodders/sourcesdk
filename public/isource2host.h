@@ -17,7 +17,22 @@
 #include "tier0/globalsymbol.h"
 #include "appframework/iappsystem.h"
 
-class IAnimCPPScript;
+// A C++ anim script created by ISource2Host::CreateAnimScript. Methods are named by what they do.
+// The anim graph contexts the scripts receive are opaque here: the script looks its parameters up by
+// name through the bind context and reads and writes them through the update context.
+abstract_class IAnimCPPScript
+{
+public:
+	// Runs Update when every parameter was bound with the right type
+	virtual void Execute( void *pUpdateContext ) = 0;
+	// Unbinds the parameters and deletes the script
+	virtual void Release( void ) = 0;
+	virtual CGlobalSymbol GetScriptName( void ) = 0;
+	virtual ~IAnimCPPScript() {}
+	virtual void BindParameters( void *pBindContext ) = 0;
+	virtual void UnbindParameters( void ) = 0;
+	virtual void Update( void *pUpdateContext ) = 0;
+};
 
 abstract_class ISource2Host : public IAppSystem
 {

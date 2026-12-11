@@ -16,14 +16,14 @@
 #include <tier0/keyvalues.h>
 #include "kv3lib/keyvalues3.h"
 #include "language.h"
+#include "tier0/refcount.h"
 
 class CBufferString;
 class CUtlString;
 class KeyValues3;
 class IErrorListener;
 class ILocVariableSource;
-class ILocalizeCompiledString;
-class ILocalize_EconProvider;
+class ILocalize;
 struct tm;
 
 enum ECurrency : int32;
@@ -209,6 +209,74 @@ enum LOC_NUMBER_FORMAT
 	LOC_NUMBER_UNSIGNED,
 	LOC_NUMBER_SIGNED_PREFER_INTEGRAL,
 	LOC_NUMBER_MONEY,
+};
+
+//-----------------------------------------------------------------------------
+// A format string compiled by ILocalize::CompileString, reference counted.
+// Methods are named by what they do.
+//-----------------------------------------------------------------------------
+abstract_class ILocalizeCompiledString : public IRefCounted
+{
+public:
+	// The localize system that compiled it, NULL once detached
+	virtual ILocalize *GetLocalize() = 0;
+	// The mode CompileString was called with: 0 plain text, 2 {type:name} variables, 3 message format
+	virtual int GetCompileMode() = 0;
+	virtual ELanguage GetLanguage() = 0;
+	virtual const char *GetSourceString() = 0;
+	// The localized token the string was compiled from, LOCALIZE_INVALID_STRING_INDEX when none
+	virtual LocalizeStringIndex_t GetStringIndex() = 0;
+
+	// False for plain text
+	virtual bool HasVariables() = 0;
+	// Compares the name hash with the referenced variables
+	virtual bool HasVariable( const LocVariableName_t *pName ) = 0;
+	// True when a custom variable uses one of the handlers
+	virtual bool UsesCustomHandler( const LocVariableName_t *pHandlerNames, int nHandlerCount ) = 0;
+	// Appends every variable reference of the string
+	virtual void GetVariableReferences( CUtlVector< const LocVariableReference_t * > &references ) = 0;
+
+	// pUsedReferences, when given, is cleared and receives the references that were formatted
+	virtual const char *Format( CBufferString &out, ILocVariableSource *pSource, bool bAppend, CUtlVector< const LocVariableReference_t * > *pUsedReferences ) = 0;
+	// Formats the instance of the token that pQuery measures the widest
+	virtual const char *FormatLongestInstance( CBufferString &out, ILocalizeTextQuery *pQuery, ILocVariableSource *pSource ) = 0;
+
+	// Replaces the string with the literal text and detaches it from the localize system
+	virtual void DetachWithString( const char *pString ) = 0;
+	virtual bool IsDetached() = 0;
+	// Replaces the string with the text; backslash escapes are removed unless the mode is plain text
+	virtual void SetString( const char *pString ) = 0;
+	// Recompiles the string from the token
+	virtual void SetStringIndex( LocalizeStringIndex_t index ) = 0;
+};
+
+//-----------------------------------------------------------------------------
+// The part of the localize system that the economy code uses (ILocalize::GetEconProvider).
+// Methods are named by what they do.
+//-----------------------------------------------------------------------------
+abstract_class ILocalize_EconProvider
+{
+public:
+	virtual ~ILocalize_EconProvider() {}
+	// Deletes the localize system
+	virtual void Release() = 0;
+
+	virtual bool AddFile( const char *pszFileName ) = 0;
+	virtual int GetLocalizationFileCount() = 0;
+	virtual const char *GetLocalizationFileName( int nIndex ) = 0;
+
+	// Returns an empty string when the token is missing
+	virtual const char *FindSafe( const char *pToken ) = 0;
+	// Returns NULL when the token is missing
+	virtual const char *FindUnsafe( const char *pToken ) = 0;
+
+	virtual const char *ConstructStringVArgs( char *pOut, int nOutSize, const char *pFormat, int nParams, va_list args ) = 0;
+	virtual const char *ConstructString( char *pOut, int nOutSize, const char *pFormat, int nParams, ... ) = 0;
+
+	virtual void SetCurrentSubLanguage( const char *pSubLanguage ) = 0;
+	virtual ELanguage GetCurrentELanguage() = 0;
+	// Stores the localize system of the provider as the fallback
+	virtual void SetFallbackImpl( ILocalize_EconProvider *pFallback ) = 0;
 };
 
 abstract_class ILocalize : public IAppSystem

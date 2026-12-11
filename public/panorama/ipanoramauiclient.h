@@ -23,7 +23,35 @@ namespace panorama
 	class CPanel2D;
 };
 
-class IEngineConsoleUI;
+struct LoggingContext_t;
+
+// The panorama engine console: a panel in its own window that shows the log
+abstract_class IEngineConsoleUI
+{
+public:
+	virtual ~IEngineConsoleUI() {}
+
+	// Destroys the console window
+	// Named by what it does
+	virtual void Shutdown() = 0;
+
+	virtual bool IsVisible() = 0;
+	virtual void SetVisible( bool bVisible ) = 0;
+
+	// The engine calls it with true right after SetVisible( true ); empty in the game
+	// Named by how the engine calls it
+	virtual void Activate( bool bActivate ) = 0;
+
+	// Appends a message; messages of a channel get the "[channel] " prefix and the color of the context
+	virtual void Log( const LoggingContext_t *pContext, const char *pszMessage ) = 0;
+
+	// Empty in the game
+	// Named by its place after Log, as in the logging listener
+	virtual void Flush() = 0;
+
+	// Clears the console output
+	virtual void Clear() = 0;
+};
 
 // The debugger panel on a window; destroying it deletes the panel
 abstract_class IPanoramaClientDebugger

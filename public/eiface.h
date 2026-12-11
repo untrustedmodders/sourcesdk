@@ -210,7 +210,8 @@ public:
 	virtual CPlayerSlot GetSplitScreenPlayerAttachToEdict( CPlayerSlot nSlot ) = 0;
 	virtual CPlayerSlot GetSplitScreenPlayerForEdict( CPlayerSlot nSlot, int nSplitScreenSlot ) = 0;
 
-	virtual void	UnloadSpawnGroup( SpawnGroupHandle_t spawnGroup, /*ESpawnGroupUnloadOption*/ int nOption ) = 0;
+	// Forwards to INetworkGameServer::AsyncUnloadSpawnGroup
+	virtual void	UnloadSpawnGroup( SpawnGroupHandle_t spawnGroup, ESpawnGroupUnloadOption nOption ) = 0;
 	virtual SpawnGroupHandle_t	LoadSpawnGroup( const SpawnGroupDesc_t &desc ) = 0;
 	virtual void	SetSpawnGroupDescription( SpawnGroupHandle_t spawnGroup, const char *pszDescription ) = 0;
 	virtual bool	IsSpawnGroupLoaded( SpawnGroupHandle_t spawnGroup ) const = 0;
@@ -420,6 +421,7 @@ public:
 	virtual void			PreFatalShutdown( void ) const = 0;
 	virtual void			UpdateWhenNotInGame( float flFrameTime ) = 0;
 
+	// Returns NULL in this game
 	virtual void			*GetEconItemSystem( void ) = 0;
 
 	virtual void			ServerConVarChanged( const char *pVarName, const char *pValue ) = 0;
@@ -458,8 +460,8 @@ public:
 	// Returns the designer name of the entity class the subclass is built on.
 	virtual const char		*GetSubclassDesignerName( const char *pSubclassName ) = 0;
 
-	// The engine calls it from the server reservation update and from the GC connection handling; what the two flags
-	// select is not established
+	// The engine calls it from the server reservation update and from the GC connection handling; the game reads
+	// neither flag, so what they select is not established
 	virtual void			UpdateGCInformation( bool, bool ) = 0;
 
 	// Sorted designer names of every entity class derived from the C++ class pClassName (e.g. "CCSWeaponBase"),
@@ -728,7 +730,8 @@ public:
 
 	virtual bool			ClientReplayEvent( CPlayerSlot slot, const ClientReplayEventParams_t &params ) = 0;
 
-	// True when the server password is empty or "none", or matches the client's password
+	// True when the server password is empty or "none", or matches the client's password; steamID and the last
+	// argument are not read
 	virtual bool			CheckHltvPasswordMatch( const char *pszClientPassword, const char *pszServerPassword, const CSteamID &steamID, void * ) = 0;
 
 	// While a client watches an HLTV replay, it is only sent the messages this returns true for:

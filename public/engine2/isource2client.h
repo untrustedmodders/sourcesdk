@@ -17,12 +17,13 @@
 #include "splitscreenslot.h"
 #include "inputsystem/buttoncode.h"
 #include "tier1/utlvector.h"
+#include "mathlib/vector.h"
 #include "tier0/utlstring.h"
 
 class CGlobalVarsBase;
 class KeyValues;
 class IDemoMessageSink;
-class CGameNetworkableClass;
+class ServerClass;
 class CEngineGotvSyncPacket;
 class CCommand;
 class CUtlBuffer;
@@ -38,10 +39,37 @@ class CRenderAttributes;
 class CEconItemSystem;
 struct FlattenedSerializerSpewField_t;
 struct Entity2Networkable_t;
-struct AudioState_t;
 struct RenderViewport_t;
 struct PipelineRenderTargetInfo_t;
-struct GameClientCommandQueueState_t;
+// Listener state the sound system asks the client for (ISource2Client::UpdateAudioState)
+struct AudioState_t
+{
+	// Main view origin and angles of the split screen slot; the engine zeroes them when they are not finite
+	Vector m_Origin;
+	QAngle m_Angles;
+	// Hand positions of the listener, filled by ISource2Client::GetAudioStateVectors (zero without tracked hands);
+	// the sound system keeps them in its listener record next to the origin and angles
+	Vector m_vHandLeft;
+	Vector m_vHandRight;
+};
+
+// Command queue state of the last CSVCMsg_PacketEntities, handed to the client with
+// ISource2Client::OnCommandQueueStateChanged (the engine keeps the last 20 for its graph)
+struct GameClientCommandQueueState_t
+{
+	// last_cmd_number_executed of the message, and that plus last_cmd_number_recv_delta
+	int m_nLastCommandNumberExecuted;
+	int m_nLastCommandNumberReceived;
+	// First cmd_recv_status entry in seconds (1/4096 units), -1.0 without one
+	float m_flFirstCommandRecvStatus;
+	// The next cmd_recv_status entries as sent; 0x1003F where the message has none
+	int m_nCommandRecvStatus[ 8 ];
+	// cq_starved_command_ticks and cq_discarded_command_ticks, valid when m_bHasCommandQueueTicks is set
+	uint32 m_nStarvedCommandTicks;
+	uint32 m_nDiscardedCommandTicks;
+	int m_nServerTick;
+	bool m_bHasCommandQueueTicks;
+};
 
 // Methods whose comment says "named by what it does" are named after the client code and the engine calls.
 abstract_class ISource2Client : public IAppSystem
@@ -95,8 +123,9 @@ public:
 	virtual void ReleaseEntity2Networkable( Entity2Networkable_t &networkable, bool bImmediate ) = 0;
 	virtual void *GetNetworkFieldChangeCallbackQueue() = 0;
 	virtual void NotifyShouldTransmit( IEntityReport *pReport, void *pTransmitBits, int nNotifyType ) = 0;
-	// Networkable classes of the client; the network game client builds its class dictionary from them
-	virtual CUtlVector< CGameNetworkableClass * > *GetAllClasses() = 0;
+	// Networkable classes of the client; the network game client builds its class dictionary from them.
+	// The client's class list (IEntity2Networkables::GetClassList), entries laid out like ServerClass
+	virtual CUtlVector< ServerClass * > *GetAllClasses() = 0;
 	virtual bool ReceivedServerInfo( const GameSessionConfiguration_t &config, ILoopModePrerequisiteRegistry *pRegistry ) = 0;
 
 	virtual void FrameStageNotify( int nStage ) = 0;

@@ -52,7 +52,7 @@ public:
 	// Get engine build number
 	virtual int GetEngineBuildNumber() = 0;
 
-	// Dota 2 2018 names; GetServerInfo fills both, the extended part at +40
+	// GetServerInfo fills both, the extended part at +40
 	virtual void GetBaseServerInfo( void *pInfo ) = 0;
 
 	virtual void GetExtendedServerInfo( void *pInfo ) = 0;

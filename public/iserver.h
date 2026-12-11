@@ -101,10 +101,10 @@ struct ServerReservationState_t
 abstract_class INetworkGameServer 
 {
 public:
-	virtual	void	Init( const GameSessionConfiguration_t &, const char * ) = 0;
+	virtual	void	Init( const GameSessionConfiguration_t &config, const char *pszLevelName ) = 0;
 
-	virtual void	SetGameSpawnGroupMgr( IGameSpawnGroupMgr * ) = 0;
-	virtual void	SetGameSessionManifest( HGameResourceManifest ) = 0;
+	virtual void	SetGameSpawnGroupMgr( IGameSpawnGroupMgr *pMgr ) = 0;
+	virtual void	SetGameSessionManifest( HGameResourceManifest hManifest ) = 0;
 
 	virtual void	RegisterLoadingSpawnGroups( CUtlVector<unsigned int> & ) = 0;
 
@@ -157,18 +157,18 @@ public:
 	virtual netadr_t GetServerNetworkAddress( void ) = 0;
 
 	virtual SpawnGroupHandle_t FindSpawnGroupByName( const char *pszName ) = 0;
-	virtual void	MakeSpawnGroupActive( SpawnGroupHandle_t ) = 0;
-	virtual void	SynchronouslySpawnGroup( SpawnGroupHandle_t ) = 0;
+	virtual void	MakeSpawnGroupActive( SpawnGroupHandle_t hSpawnGroup ) = 0;
+	virtual void	SynchronouslySpawnGroup( SpawnGroupHandle_t hSpawnGroup ) = 0;
 
 	virtual void	SetServerState( server_state_t eNewState ) = 0;
 	virtual server_state_t GetServerState( void ) = 0; // return m_State
-	virtual bool	SpawnServer( const char * ) = 0;
+	virtual bool	SpawnServer( const char *pszMapName ) = 0;
 
-	virtual int 	GetSpawnGroupLoadingStatus( SpawnGroupHandle_t ) = 0;
-	virtual void	SetSpawnGroupDescription( SpawnGroupHandle_t, const char * ) = 0;
+	virtual int 	GetSpawnGroupLoadingStatus( SpawnGroupHandle_t hSpawnGroup ) = 0;
+	virtual void	SetSpawnGroupDescription( SpawnGroupHandle_t hSpawnGroup, const char *pszDescription ) = 0;
 
 	virtual CServerChangelevelState *StartChangeLevel( const char *pszMapName, const char *pszLandmark, const char *pszAddons ) = 0;
-	virtual void	FinishChangeLevel( CServerChangelevelState * ) = 0;
+	virtual void	FinishChangeLevel( CServerChangelevelState *pState ) = 0;
 	virtual bool	IsChangelevelPending( void ) const = 0;
 
 	virtual void	GetAllLoadingSpawnGroups( CUtlVector< SpawnGroupHandle_t > &pOut ) = 0;
@@ -568,7 +568,7 @@ public:
 	virtual void	AddServerPrerequisites( const GameSessionConfiguration_t &config, const char *pszResourceGroupName, ILoopModePrerequisiteRegistry *pRegistry, bool bChangelevel ) = 0;
 	virtual bool	IsServerRunning( void ) const = 0;
 	// Also shuts down the SourceTV servers
-	virtual void	DisconnectGameNow( ENetworkDisconnectionReason ) = 0;
+	virtual void	DisconnectGameNow( ENetworkDisconnectionReason reason ) = 0;
 	// Logs "No server loaded" without a server
 	virtual void	PrintSpawnGroupStatus( void ) const = 0;
 	virtual netadr_t	GetServerNetworkAddress( void ) = 0;

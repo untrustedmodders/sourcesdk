@@ -114,14 +114,14 @@ public:
 	virtual CSplitScreenSlot FirstValidSplitScreenSlot() = 0;
 	// Returns -1 when there is no further valid slot
 	virtual CSplitScreenSlot NextValidSplitScreenSlot( CSplitScreenSlot nPreviousSlot ) = 0;
-	// Always returns -1 (Dota 2 2018 name)
+	// Always returns -1
 	virtual int GetAvailableAsyncThread() = 0;
 	virtual void GetScreenSize( int &nWidth, int &nHeight ) = 0;
 	virtual bool IsLoadingLevel() = 0;
 	virtual void OnEngineLevelLoadingFinished() = 0;
 	virtual const char *GetLevelName() = 0;
 	virtual const char *GetLevelNameShort() = 0;
-	// Always returns NULL (Dota 2 2018 name)
+	// Always returns NULL
 	virtual void *GetVoiceTweakAPI() = 0;
 	// Forwards to ITestScriptMgr::CheckPoint
 	virtual void CheckPoint( const char *pszName ) = 0;
@@ -157,12 +157,12 @@ public:
 	// steam.inf VersionDate and VersionTime
 	virtual const char *GetVersionDateString() = 0;
 	virtual const char *GetVersionTimeString() = 0;
-	// Dota 2 2018 name; 0 without a network game client
+	// 0 without a network game client
 	virtual int GetConnectedServerNetworkVersion() = 0;
 	virtual uint32 GetAppID() = 0;
 	// Loads the "user_keys" key bindings config of nSlot
 	virtual bool ReadKeyBindings( CSplitScreenSlot nSlot ) = 0;
-	// Dota 2 2018 names; the engine only stores the pointer
+	// The engine only stores the pointer
 	virtual void SetAchievementMgr( void *pAchievementMgr ) = 0;
 	virtual void *GetAchievementMgr() = 0;
 	virtual CSplitScreenSlot GetActiveSplitScreenPlayerSlot() = 0;
@@ -175,7 +175,6 @@ public:
 	// No-op in this build; GetPitchScale always returns 1.0.
 	virtual void SetPitchScale( float flPitchScale ) = 0;
 	virtual float GetPitchScale() = 0;
-	// Dota 2 2018 name and argument types
 	virtual void SetMixGroupOfCurrentMixer( const char *pszMixGroupName, const char *pszParameter, float flValue, int nLayer ) = 0;
 	virtual int GetMixLayerIndex( const char *pszMixLayerName ) = 0;
 	virtual void SetMixLayerLevel( int nIndex, float flLevel ) = 0;

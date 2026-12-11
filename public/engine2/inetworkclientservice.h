@@ -25,8 +25,7 @@ class KeyValues;
 class ILoopModePrerequisiteRegistry;
 class CTransform;
 
-// AMNOTE: Names come from the CNetworkClientService vtable of Dota 2 2018 (libengine2.dylib symbols) where the CS2
-// slot does the same thing; the others are named by what the code does.
+// AMNOTE: Some methods are named by what the code does.
 abstract_class INetworkClientService : public IEngineService
 {
 public:
@@ -73,7 +72,7 @@ public:
 	virtual float GetClientTime() = 0;
 	// Named by what it does: the same with the tick fraction also while paused
 	virtual float GetUnpausedClientTime() = 0;
-	// Dota's took a float; this one reads a stored value of the network game client, 0.0 while paused
+	// Reads a stored value of the network game client, 0.0 while paused
 	virtual float ComputeNextRenderTime() = 0;
 	virtual bool IsEntityReportActive() = 0;
 	virtual void *GetEntityReport() = 0;

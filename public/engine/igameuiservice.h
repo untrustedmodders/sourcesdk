@@ -22,7 +22,7 @@ abstract_class IGameUIService : public IEngineService
 {
 public:
 	virtual bool IsConsoleEnabled() = 0;
-	// IsConsoleEnabled without con_enable (Dota 2 2018 name)
+	// IsConsoleEnabled without con_enable
 	virtual bool IsConsoleEnabledByCommandLine() = 0;
 
 	virtual bool IsConsoleVisible() = 0;
@@ -32,13 +32,13 @@ public:
 
 	virtual void BlockConsoleToggle( bool bBlock ) = 0;
 
-	// Plat_FloatTime() of the last input event of type 5, the mouse move (Dota 2 2018 name)
+	// Plat_FloatTime() of the last input event of type 5, the mouse move
 	virtual double GetLastMouseMoveTime() = 0;
 
 	virtual InputContextHandle_t GetInputContext( int nLayer ) = 0;
 
 	virtual bool HasConsole() = 0;
-	// Forwards to the console panel when it exists (Dota 2 2018 name)
+	// Forwards to the console panel when it exists
 	virtual void ClearConsole() = 0;
 
 	// Draws the panorama window as a layer of the game UI and joins it to the UI input dispatch;

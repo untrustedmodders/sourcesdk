@@ -51,12 +51,12 @@ public:
 	virtual void UnregisterInputValue( void *pInputValue ) = 0;
 	virtual void ForEachInputValue( void *pDelegate ) = 0;
 
-	// The key binding processing does nothing while it is disabled (Dota 2 2018 name)
+	// The key binding processing does nothing while it is disabled
 	virtual void EnableKeyBindingSystem( bool bEnable ) = 0;
 	// Named by what it does: while set, the commands that execute a script file over time and perftest.cfg do
 	// nothing; cleared when the service deactivates
 	virtual void BlockTimedScriptExecution( bool bBlock ) = 0;
-	// Counter incremented by each client input processing pass (Dota 2 2018 name)
+	// Counter incremented by each client input processing pass
 	virtual int GetFrameCount() = 0;
 
 	// Counted lock of all command buffers
@@ -87,8 +87,7 @@ public:
 
 	// Named by what it does: while set, the convar processing logs the values it sets
 	virtual void SetPrintConVarChanges( bool bPrint ) = 0;
-	// AMNOTE: Empty on both platforms; no source names them (Dota 2018 had the cursor confinement methods
-	// elsewhere in the table)
+	// AMNOTE: Empty on both platforms; nothing names them
 	virtual void EmptyInputCallback1() = 0;
 	virtual void EmptyInputCallback2() = 0;
 

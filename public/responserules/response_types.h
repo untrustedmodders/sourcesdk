@@ -17,6 +17,7 @@
 
 class CRR_Response;
 class CResponseCriteriaSet;
+class IUniformRandomStream;
 
 // The kind of a response (speak, sentence, scene, ...); the values are not described here
 enum ResponseType_t : int;
@@ -53,12 +54,14 @@ public:
 	virtual ~IResponseSystem() {}
 	virtual bool FindBestResponse( const CResponseCriteriaSet &set, CRR_Response &response, IResponseFilter *pFilter ) = 0;
 	virtual void GetAllResponses( CUtlVector< CRR_Response > *pResponses ) = 0;
-	// Looks a pointer up in a map member of the response system
-	virtual void *Unk_3( void *pKey ) = 0;
-	// The random stream of the response system; CGameResponseSystem asks its owner for it
-	virtual void *Unk_4() = 0;
-	// Returns an int member
-	virtual int Unk_5() = 0;
+	// Looks a pointer up in a map member of the response system and returns the value stored
+	// with it, 0 for a null or unknown pointer. Named by what it does
+	virtual uint32 LookupPointerValue( void *pKey ) = 0;
+	// The random stream of the response system (a static one by default); CGameResponseSystem
+	// asks its owner for it. Named by what it does
+	virtual IUniformRandomStream *GetRandomStream() = 0;
+	// Returns the int member after the response tables; no caller found. Named by what it does
+	virtual int GetIntMember() = 0;
 };
 
 namespace RR

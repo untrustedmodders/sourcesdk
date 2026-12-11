@@ -16,7 +16,6 @@
 abstract_class ISoundService : public IEngineService
 {
 public:
-	// Dota 2 2018 names (CSoundService)
 	virtual bool PlayNetworkedVoice( uint64 nSteamID, CEntityIndex nEntityIndex, const void *pDescription, const void *pData, int nSize, bool bLocal, void *pOutLevel ) = 0;
 	virtual bool GetNetworkedVoiceLevel( uint64 nSteamID, void *pOutLevel ) = 0;
 

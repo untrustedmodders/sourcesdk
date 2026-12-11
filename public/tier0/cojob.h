@@ -13,9 +13,8 @@
 // derives from it and adds the lambda it runs. 0x120 bytes on both platforms, the same layout
 // on both.
 //
-// Slot numbers in the Unk_ names are Windows indexes; on Linux the destructor takes two
-// slots, so every slot after it is one further. The methods without a name keep a comment
-// saying what the body does; their parameters are not recovered.
+// Slot numbers in the Stub_ names are Windows indexes; on Linux the destructor takes two
+// slots, so every slot after it is one further.
 //
 // The objects the job points to without a class name in the game (the locks, the network
 // packets, the work item, the job type) are declared as void pointers; each comment says
@@ -24,22 +23,23 @@
 abstract_class CCoJob
 {
 public:
-	// True when the argument is 2; the job manager asks it for every context it serves
-	virtual bool Unk_0() = 0;
+	// True when the argument is 2; the job manager asks it for every context it serves. Named by
+	// what it does
+	virtual bool BRunsInContext( int nContext ) = 0;
 	// "%s: %s" with the pause reason and m_pszPauseResourceName, "WOL: 0x%p (%s)" with the
 	// lock while waiting for one; "undefined" and "null" for the missing parts
 	virtual const char *GetPauseReasonDescription() const = 0;
-	// Return 0
-	virtual int Unk_2() = 0;
-	virtual int Unk_3() = 0;
+	// Return 0 and are never overridden
+	virtual int Stub_2() = 0;
+	virtual int Stub_3() = 0;
 	// Returns 0; the job manager divides it by the heartbeat interval (5 s) to get the
-	// heartbeats before a timeout for one pause reason
-	virtual int Unk_4() = 0;
+	// heartbeats before a timeout for one pause reason. Named by what the caller does with it
+	virtual int GetPauseTimeout() = 0;
 	// Named by what it does: the value of cojob_max_no_yield_time_us, the time a job may run
 	// without yielding before a warning
 	virtual uint32 GetMaxNoYieldTimeMicroseconds() = 0;
-	// Returns 0
-	virtual int Unk_6() = 0;
+	// Returns 0 and is never overridden
+	virtual int Stub_6() = 0;
 
 	virtual ~CCoJob() {}
 

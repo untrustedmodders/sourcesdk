@@ -211,7 +211,7 @@ public:
 	/// Confines the cursor to the window; NULL releases it
 	virtual void SetCursorClip( PlatWindow_t hWnd ) = 0;
 
-	/// Names from Dota 2 (CInputSystem). Stores the power management switch
+	/// Stores the power management switch
 	virtual void EnablePowerManagement( bool bEnable ) = 0;
 
 	/// Sets or clears system command flags (bit 3 toggles an SDL window hint)
