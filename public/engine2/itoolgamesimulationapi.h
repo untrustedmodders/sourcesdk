@@ -39,8 +39,8 @@ abstract_class IToolGameSimulationAPI_IPhysicsGrab
 {
 public:
 	// Damps the grabbed body and passes pTarget to its motion controller, which moves the body
-	// toward it
-	virtual void Unk_0( const void *pTarget ) = 0;
+	// toward it. Named by what it does
+	virtual void SetGrabTarget( const void *pTarget ) = 0;
 	// Releases the grabbed body, restores its mass and damping and frees the object. Named by what
 	// it does
 	virtual void Release() = 0;

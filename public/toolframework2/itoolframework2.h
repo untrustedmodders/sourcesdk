@@ -17,6 +17,9 @@
 #include "appframework/iappsystem.h"
 
 class QObject;
+class IAsset;
+class IAssetType;
+class IWorkingSet;
 class KeyValues3;
 class CUtlBuffer;
 class CEnvironmentBlock;
@@ -92,12 +95,12 @@ public:
 
 	// Named by what they do: open assets in a tool ( 0xFF picks the tool of each asset ) and warn about
 	// assets no tool handles
-	virtual void OpenAssetInTool( const void *pAsset, uint8 nToolIndex ) = 0;
+	virtual void OpenAssetInTool( IAsset *pAsset, uint8 nToolIndex ) = 0;
 	virtual void OpenAssetEntryInTool( const void *pAssetEntry, uint8 nToolIndex ) = 0;
-	virtual void OpenAssetsInTool( const CUtlVector< const void * > *pAssets, uint8 nToolIndex ) = 0;
+	virtual void OpenInPrimaryTool( const CUtlVector< IAsset * > &assets, uint8 nToolIndex = 0xFF ) = 0;
 
-	// Named by what it does: opens the assets that pAssetList's ninth virtual collects
-	virtual void OpenAssetList( void *pAssetList ) = 0;
+	// Named by what it does: opens the listed assets of the working set ( implicit assets excluded ) in their tools
+	virtual void OpenWorkingSet( IWorkingSet *pWorkingSet ) = 0;
 
 	// Named by what it does: pAssetEntries is a CUtlVector of 24-byte asset entries
 	virtual void OpenAssetEntriesInTool( const void *pAssetEntries, uint8 nToolIndex ) = 0;
@@ -184,12 +187,12 @@ public:
 
 	// Named by what they do: *pResult gets the index of the first tool ( or external tool ) that handles
 	// the asset or asset type, 0xFF when none does
-	virtual uint8 *FindToolForAsset( uint8 *pResult, const void *pAsset ) = 0;
-	virtual uint8 *FindExternalToolForAsset( uint8 *pResult, const void *pAsset ) = 0;
-	virtual uint8 *FindToolForAssetType( uint8 *pResult, const void *pAssetType ) = 0;
+	virtual uint8 *FindToolForAsset( uint8 *pResult, IAsset *pAsset ) = 0;
+	virtual uint8 *FindExternalToolForAsset( uint8 *pResult, IAsset *pAsset ) = 0;
+	virtual uint8 *FindToolForAssetType( uint8 *pResult, IAssetType *pAssetType ) = 0;
 
 	// Named by what they do: append the indices of every tool ( or external tool ) that handles the asset
-	virtual void GetToolsForAsset( const void *pAsset, CUtlVector< uint8 > *pToolIndices ) = 0;
+	virtual void GetToolsForAsset( IAsset *pAsset, CUtlVector< uint8 > *pToolIndices ) = 0;
 	virtual void GetExternalToolsForAsset( const void *pAsset, CUtlVector< uint8 > *pToolIndices ) = 0;
 
 	// The "auto_mute_game_when_tools_have_focus" and "tools_audio_muted" tool settings; changes notify the

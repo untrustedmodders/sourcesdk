@@ -25,8 +25,7 @@ class IScreenshotCallback;
 class CEconItemSystem;
 class Vector;
 
-// AMNOTE: Names come from the CToolService vtable of Dota 2 2018 (libengine2.dylib symbols) and from the
-// ISource2Client / ISource2Server methods the CS2 implementation forwards to.
+// AMNOTE: Several methods forward to the ISource2Client / ISource2Server method of the same name.
 abstract_class IToolService : public IEngineService
 {
 public:

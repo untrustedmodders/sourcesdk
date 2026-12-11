@@ -14,6 +14,7 @@
 #include "tier0/platform.h"
 #include "tier0/utlstring.h"
 #include "tier1/utlvector.h"
+#include "tier0/utlbuffer.h"
 #include "appframework/iappsystem.h"
 
 class IAsset;
@@ -26,10 +27,44 @@ class IAssetTagListener;
 class IAssetFileSystemInterface;
 class KeyValues3;
 
+// The start options of the asset system ( InitializeAssetSystem ). Named by what the members do; the tools framework
+// fills the flags from the command line and its own state
+struct AssetSystemInitParams_t
+{
+	// Copied into the asset system; nullptr from the tools framework
+	const char *m_pszName;
+	// Named by what it does: when clear the asset system skips the dependency and compile state updates of its
+	// assets ( "Asset system disabled" ); IsEnabled returns it. The tools framework sets it unless a command line
+	// switch is present
+	bool m_bEnabled;
+	// Missing special dependencies and out-of-date child checks also apply without a compile parent
+	bool m_bStrictDependencyChecks;
+	// Named by what it holds: set unless a command line switch or the startup mode of the tools framework that also
+	// sets m_bLoadAssetTags is active; only read back through IsStandardStartup
+	bool m_bStandardStartup;
+	// When clear, a game file without its dependency information still counts as compiled
+	bool m_bRequireDependencyInfo;
+	// Loads the asset tag files on customer machines too
+	bool m_bLoadAssetTags;
+	// Logs the start and end of asset database loads and saves
+	bool m_bLogDatabaseIO;
+};
+
+// An asset tag of the asset system tag table ( a VData class of the asset tag files ), as IAsset::GetTagInfos
+// returns them
+class CAssetTagInfo;
+
 // Named by what it holds: the index of a mod in the asset system ( -1 when none ); returned by value
 struct AssetModHandle_t
 {
 	int m_nModIndex;
+};
+
+// Named by what it holds: the in-memory content of one child asset ( SetInMemoryReplacementWithChildren )
+struct AssetInMemoryReplacement_t
+{
+	IAsset *m_pAsset;
+	CUtlBuffer m_Content;
 };
 
 // Assets are passed in vectors of IAsset pointers. A mod index is the position of a mod ( a game or content
@@ -90,15 +125,16 @@ public:
 	virtual void AddKeyedAssetFileListener( IAssetFileListener *pListener, const void *pKey ) = 0;
 	virtual void RemoveKeyedAssetFileListener( IAssetFileListener *pListener, const void *pKey ) = 0;
 
-	virtual bool InitializeAssetSystem( IAssetFileSystemInterface *pFileSystem ) = 0;
+	virtual bool InitializeAssetSystem( const AssetSystemInitParams_t *pParams ) = 0;
 	virtual void ProcessFileChanges() = 0;
 	// Checks the assets out from revision control; assets of read-only mods are skipped
 	virtual void OpenForEdit( const CUtlVector< IAsset * > &assets, uint32 nFlags ) = 0;
 
-	// Named by what they do: three byte flags of the asset system state
-	virtual bool IsInitialized() = 0;
+	// AssetSystemInitParams_t::m_bEnabled, a byte flag of the asset system state ( named by what it holds ), and
+	// AssetSystemInitParams_t::m_bStandardStartup
+	virtual bool IsEnabled() = 0;
 	virtual bool IsScanning() = 0;
-	virtual bool HasPendingChanges() = 0;
+	virtual bool IsStandardStartup() = 0;
 	// Named by what it does: the pending changes as ", " separated names ( "+name" for added ones ); false when
 	// there are none
 	virtual bool GetPendingChangesDescription( CUtlString *pDescription ) = 0;
@@ -139,8 +175,9 @@ public:
 	virtual void ReportOrphanedResources( void *pFilter, CUtlVector< IAsset * > *pOrphans, bool bVerbose ) = 0;
 	// "Handling batched file changes..." : HandleFileChange for each file
 	virtual void HandleFileChanges( const char **ppFilenames, int nCount ) = 0;
-	// Named by what it does: hands the compiled data of the assets to pResource ( dynamic_cast IAsset -> CAsset )
-	virtual bool UpdateResourceFromAssets( void *pResource, void *pContext, const CUtlVector< IAsset * > &assets ) = 0;
+	// Named by what it does: gives each child its in-memory content, then sets the in-memory replacement of pAsset
+	// ( IAsset::SetInMemoryReplacement without compile options ); false for a null pAsset
+	virtual bool SetInMemoryReplacementWithChildren( IAsset *pAsset, CUtlBuffer &content, const CUtlVector< AssetInMemoryReplacement_t > &children ) = 0;
 	// Named by what it does: saves the persistent info of a mod
 	virtual bool SaveModPersistentInfo( int nModIndex ) = 0;
 	// "AssetSystem: Mod '%s' will use override info from '%s'"
@@ -148,7 +185,7 @@ public:
 
 	// Asset tags
 	virtual const char *GetTagName( uint16 nTag ) = 0;
-	virtual void *GetTagInfo( uint16 nTag ) = 0;
+	virtual const CAssetTagInfo *GetTagInfo( uint16 nTag ) = 0;
 	virtual void FindTags( const char *pszSearch, CUtlVector< uint16 > *pTags ) = 0;
 	// Named by what they do: a nesting counter that defers saving the changed tags ( saved when it returns to
 	// zero ), and the dirty flag of the tag database
@@ -164,12 +201,13 @@ public:
 
 	// Named by what it does: whether the 64-bit asset id is known
 	virtual bool IsValidAssetId( uint64 nAssetId ) = 0;
-	// Named by what it does: the assets whose names match the wildcard filter, appended to pAssets
-	virtual void FindAssetsByWildcard( const char *pszFilter, void *pResults, CUtlVector< IAsset * > *pAssets ) = 0;
+	// Named by what it does: the assets with a string attribute whose name matches pszAttributeName and whose value
+	// matches pszValue ( both with wildcards ), appended to pAssets
+	virtual void FindAssetsByStringAttribute( const char *pszAttributeName, const char *pszValue, CUtlVector< IAsset * > *pAssets ) = 0;
 	// Named by what they do: adds the asset that another system reports as active to the MRU working set, and
 	// adds an asset to the MRU working set
 	virtual void AddActiveAssetToMRUWorkingSet() = 0;
-	virtual void AddToMRUWorkingSet( IAsset *pAsset, void *pContext ) = 0;
+	virtual void AddToMRUWorkingSet( IAsset *pAsset ) = 0;
 
 	// Subasset types and subassets
 	virtual void *FindSubasset( const char *pszSubassetTypeName, const char *pszSubassetName ) = 0;
@@ -181,7 +219,8 @@ public:
 	virtual int GetStateSerialNumber() = 0;
 	// Named by what it does: the assets whose asset type reports nResourceType
 	virtual void GetAssetsOfResourceType( CUtlVector< IAsset * > *pAssets, int nResourceType ) = 0;
-	// Named by what it does: the address of an embedded member object
+	// Named by what it does: the address of an embedded member object ( the object FindAssetsMatching compares its
+	// filter arguments with )
 	virtual void *GetTagsManager() = 0;
 	// Named by what it does: FindAssetsMatching, then keeps the assets whose match flag is set
 	virtual void FindAssetsMatchingFiltered( CUtlVector< IAsset * > *pAssets, void *pQuery, void *pContext ) = 0;
