@@ -30,7 +30,7 @@ class CAnimContainer;
 class CAnimationDecodeContext;
 class CAnimationGroup;
 class CAnimationGroupResource;
-class CConvertOldDiskCtx;
+struct CConvertOldDiskCtx;
 class CNmGraphInstance;
 class IAnimGraphDebugReplay;
 class IAnimationGraphBuilder;

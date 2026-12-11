@@ -41,13 +41,13 @@ public:
 	// Named by what it does: the tool attribute table of the class
 	virtual IToolAttr_Table *GetToolAttrTable() const;
 	// Empty and never overridden
-	virtual void Unk_5();
+	virtual void Stub_5();
 
 	virtual ~CNmGraphVariationUserData();
 
 	// Both empty and never overridden
-	virtual void Unk_7();
-	virtual void Unk_8();
+	virtual void Stub_7();
+	virtual void Stub_8();
 };
 
 schema class CNmGraphDefinition

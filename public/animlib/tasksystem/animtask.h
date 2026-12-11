@@ -35,7 +35,7 @@ public:
 	// Runs the task
 	virtual void Execute( const CNmTaskContext &context ) = 0;
 	// Returns false in every task and is never overridden
-	virtual bool Unk_3() const = 0;
+	virtual bool Stub_3() const = 0;
 	// Named by what it does: 0 for the tasks that produce a pose by themselves (sample,
 	// reference, zero, cached pose read), 1 for tasks with one input, 2 for blends
 	virtual int GetDependencyCount() const = 0;
