@@ -28,6 +28,7 @@
 #include "tier2/tier2.h"
 #include "steam/isteamremotestorage.h"
 #include "filesystem/ifilesystem.h"
+#include "filesystem/imemorymappedfile.h"
 
 //-----------------------------------------------------------------------------
 // Forward declarations
@@ -35,10 +36,10 @@
 
 class CUtlBuffer;
 class KeyValues;
-class IFileList;
 class IMemoryMappedFile;
 
-struct SearchPathStateHandle_t;
+// Saved search path state of IFileSystem::SaveSearchPathState
+DECLARE_POINTER_HANDLE( SearchPathStateHandle_t );
 typedef void * FileHandle_t;
 typedef void (*FileSystemLoggingFunc_t)( const char *fileName, const char *accessType );
 
@@ -172,8 +173,7 @@ enum FilesystemMountRetval_t
 enum FilesystemOpenExFlags_t
 {
 	FSOPEN_UNBUFFERED		= (1 << 0),
-	FSOPEN_FORCE_TRACK_CRC	= (1 << 1),		// This makes it calculate a CRC for the file (if the file came from disk) regardless 
-											// of the IFileList passed to RegisterFileWhitelist.
+	FSOPEN_FORCE_TRACK_CRC	= (1 << 1),		// This makes it calculate a CRC for the file (if the file came from disk) regardless of the whitelist
 	FSOPEN_NEVERINPACK	    = (1 << 2),		// 360 only, hint to FS that file is not allowed to be in pack file
 };
 
@@ -391,8 +391,8 @@ public:
 	virtual bool			UnzipFile( const char *pFileName, const char *pPath, const char *pDestination ) = 0;
 	virtual bool			CopyAFile(const char *pFileName, const char *pPathID, const char *pDestination, bool bDontOverwrite = false) = 0;
 
-	virtual IMemoryMappedFile	*CreateMemoryMap( FileHandle_t file, uint32 nFlags ) = 0;
-	virtual IMemoryMappedFile	*CreateMemoryMap( const char *pFileName, const char *pPathID, uint32 nFlags ) = 0;
+	virtual IMemoryMappedFile	*CreateMemoryMap( FileHandle_t file, MemoryMappedFileFlags_t nFlags ) = 0;
+	virtual IMemoryMappedFile	*CreateMemoryMap( const char *pFileName, const char *pPathID, MemoryMappedFileFlags_t nFlags ) = 0;
 
 	//--------------------------------------------------------
 	// Search path manipulation
@@ -409,9 +409,9 @@ public:
 	virtual void			AddSearchPath( const char *pPath, const char *pathID, SearchPathAdd_t addType = PATH_ADD_TO_TAIL, SearchPathPriority_t priority = SEARCH_PATH_PRIORITY_DEFAULT, CUtlStringToken mergeToken = CUtlStringToken() ) = 0;
 	virtual bool			RemoveSearchPath( const char *pPath, const char *pathID = 0 ) = 0;
 	
-	virtual SearchPathStateHandle_t		*SaveSearchPathState( const char *pszName ) const = 0;
-	virtual void			RestoreSearchPathState( SearchPathStateHandle_t *pState ) = 0;
-	virtual void			DestroySearchPathState( SearchPathStateHandle_t *pState ) = 0;
+	virtual SearchPathStateHandle_t		SaveSearchPathState( const char *pszName ) const = 0;
+	virtual void			RestoreSearchPathState( SearchPathStateHandle_t hState ) = 0;
+	virtual void			DestroySearchPathState( SearchPathStateHandle_t hState ) = 0;
 
 	// Remove all search paths (including write path?)
 	virtual void			RemoveAllSearchPaths( void ) = 0;

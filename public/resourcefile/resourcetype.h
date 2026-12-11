@@ -100,6 +100,40 @@ class CResourceStringOffset : public CResourcePointer< char >
 {
 };
 
+// Self-relative array in a resource file: the elements start m_nOffset bytes from the member itself
+class CResourceArrayBase
+{
+public:
+	int32 GetOffset() const { return m_nOffset; }
+	int32 Count() const { return m_nCount; }
+
+private:
+	int32 m_nOffset;
+	int32 m_nCount;
+};
+
+template < typename T >
+class CResourceArray : public CResourceArrayBase
+{
+};
+
+// One data block of a resource file ("DATA", "RERL", "NTRO", ...)
+struct ResourceBlockEntry_t
+{
+	uint32 m_nBlockType; // Four-character block code
+	CResourcePointer< void > m_pBlockData;
+	uint32 m_nBlockSize;
+};
+
+// Header at the start of every compiled resource file, handed to IResourceTypeManager::AllocateResource
+struct ResourceFileHeader_t
+{
+	uint32 m_nNonStreamingSize; // Size of the file part loaded with the header
+	uint16 m_nHeaderVersion; // The loader accepts only 12 ("Invalid header version")
+	uint16 m_nResourceVersion;
+	CResourceArray< ResourceBlockEntry_t > m_ResourceBlocks;
+};
+
 schema class CResourceString : public CBufferStringN< 200 >
 {
 public:

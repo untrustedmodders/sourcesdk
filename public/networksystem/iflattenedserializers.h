@@ -20,6 +20,7 @@
 
 #include "fieldpath.h"
 #include "networksystem/inetworkserializer.h"
+#include "networksystem/networkabledata.h"
 
 DECLARE_POINTER_HANDLE( FlattenedSerializerHandle_t );
 
@@ -33,7 +34,6 @@ class CNetworkSerializerClassInfo;
 class CMemoryStack;
 class CFlattenedSerializer;
 class CNetworkSerializer;
-class CSchemaClassBindingBase;
 class CSchemaClassInfo;
 class CSchemaType;
 class PackedEntity;
@@ -43,10 +43,6 @@ class IMemAlloc;
 struct SchemaClassFieldData_t;
 struct FlattenedSerializerOwner_t;
 struct FlattenedSerializerUserData_t;
-struct NetworkFieldResult_t;
-struct NetworkSerializerInfo_t;
-struct NetworkUnserializerInfo_t;
-struct NetworkableData_t;
 
 struct FlattenedSerializerDesc_t
 {
@@ -166,10 +162,10 @@ struct FlattenedSerializerContext_t
 	int m_nFlags;
 };
 
+// Registered and removed as a pair (both members compared); networksystem does not read them otherwise
 struct FlattenedSerializerSaveRestoreOps_t
 {
-	FlattenedSerializerUserData_t *m_pSaveOps;
-	FlattenedSerializerUserData_t *m_pRestoreOps;
+	FlattenedSerializerUserData_t *m_pSaveRestoreOps;
 	FlattenedSerializerUserData_t *m_pContext;
 };
 
@@ -305,7 +301,15 @@ struct NetworkFieldScratchMemoryStackList_t
 	int m_nMemoryStackCount;
 };
 
-class IFieldChangeLimitSpew;
+
+// Told about change callbacks slower than the limit given to InvokeChangeCallbacks; implemented by the client.
+// Without one the queue logs "%d / %s \"%s\" thinking for %.02f ms!!!" itself. No virtual destructor.
+abstract_class IFieldChangeLimitSpew
+{
+public:
+	// Named by what it does
+	virtual void SpewChangeCallbackTimeLimit( int nObjectId, const char *pszFieldName, const CFieldPath &path, double flElapsedMs ) = 0;
+};
 
 // Scratch memory for queued field changes, implemented by the client (CNetworkFieldScratchData).
 abstract_class INetworkFieldScratchData
@@ -352,14 +356,6 @@ public:
 	int m_nEntityChangeFrameCount; // Count copied from the entity system.
 	bool m_bDebugQueueChanges; // Enables QueueChange spew.
 };
-
-// Same declarations as in networksystem/inetworkmessages.h
-typedef NetworkFieldResult_t ( *NetworkFieldSerializeCB )(NetworkSerializerInfo_t const&, int, NetworkableData_t *);
-typedef NetworkFieldResult_t ( *NetworkFieldUnserializeCB )(NetworkUnserializerInfo_t const&, int, NetworkableData_t *);
-typedef NetworkFieldResult_t ( *NetworkFieldSerializeBufferCB )(NetworkSerializerInfo_t const&, bf_write &, int *, void const **, bool);
-typedef NetworkFieldResult_t ( *NetworkFieldUnserializeBufferCB )(NetworkUnserializerInfo_t const&, bf_read &, int *, void **, bool, CSchemaClassBindingBase const*);
-typedef bool ( *NetworkableDataCB )(NetworkableData_t const*, CUtlString &);
-typedef const char* ( *NetworkFieldSerializerNameCB )(void);
 
 // Callbacks of a field serializer for one NetworkSerializationMode_t, copied from NetworkFieldSerializerGroup_t::Callbacks_t
 // (the primary or the alternate pair, as the network serializer selects)
@@ -466,7 +462,7 @@ struct NetworkSerializerHierarchyClass_t
 };
 
 // Networked fields of one class, shared by all flattened serializers that contain the class
-// (96 bytes; created by sub_1800F5240 from a CNetworkSerializerClassInfo, or from metadata for a fake serializer)
+// (96 bytes; created from a CNetworkSerializerClassInfo, or from metadata for a fake serializer)
 class CNetworkSerializer
 {
 public:
@@ -691,9 +687,21 @@ struct FlattenedSerializerSpewField_t
 	bool m_bIsNullPtr; // "is_nullptr"
 };
 
-struct FlattenedSerializerListener_t;
-struct FlattenedSerializerFieldData_t;
 struct FlattenedSerializerFieldNamePool_t;
+
+// Spew of the serialized fields, registered with IFlattenedSerializers::AddSerializerListener
+abstract_class IFlattenedSerializerSpewListener
+{
+public:
+	virtual ~IFlattenedSerializerSpewListener() {}
+	// Named by what they do: the spew calls them in this order before reporting a field
+	virtual bool WantsSpew( int nSpewFlags ) = 0;
+	virtual int GetSpewLevel() = 0; // 1 forces the spew, -1 when the listener has no target
+	virtual bool ShouldSpewObject( int nObjectId, int nRecipient ) = 0; // nRecipient -1 for any
+	virtual void SpewField( const FlattenedSerializerSpewField_t *pField ) = 0;
+	// Named by what it does: flushes what was gathered for nObjectId
+	virtual void FinishSpew( uint32 nFlags, uint32 nObjectId ) = 0;
+};
 
 abstract_class IFlattenedSerializers
 {
@@ -732,7 +740,7 @@ public:
 
 	// AMNOTE: GatherSendProxyResults starting at path
 	virtual bool GatherSendProxyResultsForPath( const FlattenedSerializerDesc_t &pSerializer, CEntityInstance *pEntity, CEntityInstancePolymorphicMetadataHelper *pMetadataHelper, int nEntityIndex, NetworkSerializationMode_t eSerializationMode, const CFieldPath *pRootPath, FlattenedSerializerChangeArray_t *pOut ) = 0;
-	virtual const FlattenedSerializerFieldData_t *GetFieldSerializerData( const FlattenedSerializerDesc_t &pSerializer, const CFieldPath &pPath, CEntityInstance *pEntity, int nBucket ) = 0;
+	virtual const FlattenedSerializerIgnoredOffsets_t *GetFieldSerializerData( const FlattenedSerializerDesc_t &pSerializer, const CFieldPath &pPath, CEntityInstance *pEntity, int nBucket ) = 0; // The ignored offsets of the serializer, NULL when it has none
 	virtual bool HasField( const FlattenedSerializerDesc_t &pSerializer, const char *pszFieldName ) = 0; // Scans field and subfield names.
 	virtual bool HasFieldInternal( const FlattenedSerializerDesc_t &pSerializer, const char *pszFieldName ) = 0; // Scans flattened fields directly by name
 	virtual void ValidateSerializedEntity( const FlattenedSerializerDesc_t &pSerializer, const SerializedEntityData_t *pData, int nEntityIndex, int nFlags ) = 0; // "CFlattenedSerializer::ValidateSerializedEntity"
@@ -740,8 +748,8 @@ public:
 	// nEntityIndex is -1 when not tied to an entity
 	virtual void DumpSerializedEntityToConsole( const FlattenedSerializerDesc_t &pSerializer, const char *pszLabel, const SerializedEntityData_t *pData, int nEntityIndex, int nFlags ) = 0;
 	virtual void DumpSerializedEntityToLines( const FlattenedSerializerDesc_t &pSerializer, const char *pszLabel, const SerializedEntityData_t *pData, int nEntityIndex, int nFlags, CUtlVector< CUtlString > *pOutLines ) = 0; // "CFlattenedSerializer::DumpSerializedEntityToConsole"
-	virtual void AddSerializerListener( FlattenedSerializerListener_t *pListener ) = 0; // Appends a listener to m_SpewListeners .
-	virtual void RemoveSerializerListener( FlattenedSerializerListener_t *pListener ) = 0; // Removes a listener from m_SpewListeners .
+	virtual void AddSerializerListener( IFlattenedSerializerSpewListener *pListener ) = 0; // Appends a listener to m_SpewListeners .
+	virtual void RemoveSerializerListener( IFlattenedSerializerSpewListener *pListener ) = 0; // Removes a listener from m_SpewListeners .
 	virtual bool BuildFlattenedSerializersMessage( CUtlVector< FlattenedSerializerDesc_t > *pSerializers, SerializedEntityData_t *pOut ) = 0; // CSVCMsg_FlattenedSerializer_t
 	virtual void SpewCounts( int nBucket, bool bVerbose ) = 0;
 	virtual void RegisterSaveRestoreOps( FlattenedSerializerSaveRestoreOps_t *pSaveRestoreOps ) = 0; // Appends a unique save/restore ops record
@@ -768,7 +776,7 @@ public:
 	CConCommandMemberAccessor< CFlattenedSerializers > m_NetPermutationInfoCommand; // Command "net_permutation_info"; shows permutation information for a serializer
 	CFlattenedSerializerBucket_t m_SerializerBuckets[32]; // Hash(name) & 0x1F serializer buckets
 	CUtlSymbolTableLargeMT m_ReservedSymbolTable; // Named by what the code does with it: only constructed and destroyed
-	CUtlVector< FlattenedSerializerListener_t * > m_SpewListeners;
+	CUtlVector< IFlattenedSerializerSpewListener * > m_SpewListeners;
 	CUtlVector< FlattenedSerializerSaveRestoreOps_t > m_SaveRestoreOps; // Save/restore operation records registered by RegisterSaveRestoreOps
 	FlattenedSerializerFieldNamePool_t *m_pFieldNamePool; // Field-name pool created by BuildFieldNamePool
 	CUtlString m_NetworkSpewCreate; // "-networkspewcreate" value

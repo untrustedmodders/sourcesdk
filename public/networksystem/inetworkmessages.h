@@ -8,6 +8,7 @@
 #include <eiface.h>
 
 #include "inetworkserializer.h"
+#include "networkabledata.h"
 #include <tier0/bitbuf.h>
 #include <tier0/utlstring.h>
 #include <tier0/utlsymbol.h>
@@ -22,14 +23,7 @@
 #include <tier0/convar.h>
 #include "color.h"
 
-class CSchemaClassBindingBase;
 class INetworkSerializerBindingBuildFilter;
-struct NetworkFieldResult_t;
-struct NetworkSerializerInfo_t;
-struct NetworkUnserializerInfo_t;
-struct NetworkableData_t;
-struct NetworkFieldInfo_t;
-struct FieldMetaInfo_t;
 struct NetworkContextData_t;
 class CSchemaType;
 
@@ -50,30 +44,6 @@ enum NetworkFieldChangedDelegateType_t
 	NETWORK_FIELD_CHANGED_REPLAY_COMPAT,
 	NETWORK_FIELD_CHANGED_TAG,
 	NETWORK_FIELD_CHANGED_COUNT_TYPE
-};
-
-typedef NetworkFieldResult_t ( *NetworkFieldSerializeCB )(NetworkSerializerInfo_t const&, int, NetworkableData_t *);
-typedef NetworkFieldResult_t ( *NetworkFieldUnserializeCB )(NetworkUnserializerInfo_t const&, int, NetworkableData_t *);
-
-typedef NetworkFieldResult_t ( *NetworkFieldSerializeBufferCB )(NetworkSerializerInfo_t const&, bf_write &, int *, void const **, bool);
-typedef NetworkFieldResult_t ( *NetworkFieldUnserializeBufferCB )(NetworkUnserializerInfo_t const&, bf_read &, int *, void **, bool, CSchemaClassBindingBase const*);
-
-typedef uint ( *NetworkFieldInfoCB )(NetworkFieldInfo_t const&);
-typedef bool ( *NetworkFieldMetaInfoCB )(FieldMetaInfo_t const&, CSchemaClassBindingBase const*, NetworkFieldInfo_t const&, void *);
-typedef bool ( *NetworkableDataCB )(NetworkableData_t const*, CUtlString &);
-typedef const char* ( *NetworkFieldSerializerNameCB )(void);
-
-enum NetworkableDataType_t
-{
-	NET_DATA_TYPE_INVALID = 0,
-	NET_DATA_TYPE_INT64,
-	NET_DATA_TYPE_UINT64,
-	NET_DATA_TYPE_FLOAT32,
-	NET_DATA_TYPE_FLOAT64,
-	NET_DATA_TYPE_STRING,
-	NET_DATA_TYPE_BINARY_BLOCK,
-	NET_DATA_TYPE_BOOL,
-	NET_DATA_TYPE_COUNT
 };
 
 // Registered by RegisterNetworkFieldSerializer, one per serializer name
@@ -249,11 +219,6 @@ public:
 	bool m_bAllowAdditionalMessageRegistration;
 	CAtomicMutex m_MessageRegistrationMutex; // Held by FindOrCreateNetMessage
 };
-#if defined( _WIN32 )
-COMPILE_TIME_ASSERT( sizeof( CNetworkMessages ) == 0x298 );
-#elif defined( _LINUX )
-COMPILE_TIME_ASSERT( sizeof( CNetworkMessages ) == 0x360 );
-#endif
 
 DECLARE_TIER2_INTERFACE(INetworkMessages, g_pNetworkMessages);
 

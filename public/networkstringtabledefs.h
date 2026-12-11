@@ -27,8 +27,21 @@ const unsigned int INVALID_STRING_INDEX = -1;
 #define INTERFACENAME_NETWORKSTRINGTABLESERVER "Source2EngineToServerStringTable001"
 #define INTERFACENAME_NETWORKSTRINGTABLECLIENT "Source2EngineToClientStringTable001"
 
-class StringTableInit_t;
 class INetworkStringTable;
+
+// Parameters of INetworkStringTableContainer::CreateStringTable
+struct StringTableInit_t
+{
+	const char *m_pTableName;
+	// Size in bytes of fixed-size user data, 0 when the user data is variable-sized
+	int m_nUserDataFixedSize;
+	// Bits used to network the fixed-size user data
+	int m_nUserDataNetworkBits;
+	// ENetworkStringtableFlags
+	int m_nFlags;
+	// Without varint bit counts the user data is limited to 16384 bytes and 17 bits
+	bool m_bUsingVarintBitCounts;
+};
 
 struct SetStringUserDataRequest_t
 {

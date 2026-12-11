@@ -18,8 +18,16 @@
 
 class IConnectionlessPacketHandler;
 
-class NetScratchBuffer_t;
 class CPeerToPeerAddress;
+
+#define NET_SCRATCH_BUFFER_SIZE 1280000
+
+// Pooled scratch memory handed out by INetworkSystem::GetScratchBuffer and returned with PutScratchBuffer
+class NetScratchBuffer_t
+{
+public:
+	byte m_Data[ NET_SCRATCH_BUFFER_SIZE ];
+};
 
 enum ENSAddressType
 {
