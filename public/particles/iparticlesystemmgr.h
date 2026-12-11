@@ -12,6 +12,8 @@
 
 #include <appframework/iappsystem.h>
 #include <resourcesystem/resourcehandle.h>
+#include <mathlib/fltx4.h>
+#include "particles/iparticlesnapshot.h"
 
 class IParticleSystemDefinition;
 class IParticleSnapshot;
@@ -23,8 +25,43 @@ class CSceneObject;
 class CSchemaClassInfo;
 class KeyValues3;
 class Vector;
-struct ParticleRenderData_t;
 template < class T > struct SchemaMetaInfoHandle_t;
+
+//-----------------------------------------------------------------------------
+// Four particles prepared for rendering by IParticleSystemMgr::GenerateSortedIndexList,
+// one particle per lane of each vector. The entries of ppSorted point to the
+// m_nSortKey lane of their particle. Fields are named by what they hold in layout 0;
+// layout 1 holds the age divided by LIFE_DURATION in m_flAge ( 0 when the lifetime is 0 ).
+// Colors are 0..255 integers held in the low mantissa bits ( value * 255 + 2^23 ).
+//-----------------------------------------------------------------------------
+struct ParticleRenderData_t
+{
+	int32 m_nSortKey[ 4 ];
+	// XYZ, moved toward the camera by the depth offset of the renderer
+	fltx4 m_flX;
+	fltx4 m_flY;
+	fltx4 m_flZ;
+	// ALPHA times the attribute selected by the caller, clamped to 0..1 and encoded like the colors
+	fltx4 m_flAlpha;
+	// TINT_RGB
+	fltx4 m_flRed;
+	fltx4 m_flGreen;
+	fltx4 m_flBlue;
+	// RADIUS times the radius scale of the renderer
+	fltx4 m_flRadius;
+	// The time since CREATION_TIME
+	fltx4 m_flAge;
+	// SEQUENCE_NUMBER | SEQUENCE_NUMBER1 << 16 as integers, remapped through the sequence list when given
+	fltx4 m_nSequences;
+	fltx4 m_flRotation;
+	// YAW, zero when the renderer does not use it
+	fltx4 m_flYaw;
+	fltx4 m_flPitch;
+	fltx4 m_flShaderExtraData1;
+	fltx4 m_flShaderExtraData2;
+	// A random value per particle from a table indexed by PARTICLE_ID
+	fltx4 m_flRandom;
+};
 
 class InfoForResourceTypeIParticleSystemDefinition
 {
@@ -138,10 +175,10 @@ public:
 
 	// Particle snapshots made at run time ("_procedural_particle_snapshot.vsnap" when sName is empty)
 	virtual HParticleSnapshot CreateProceduralSnapshot( CUtlString sName ) = 0;
-	// Named by what it does: IParticleSnapshot slot 1, fills the snapshot from vertex data
-	virtual void InitSnapshotFromData( HParticleSnapshot hSnapshot, int nCount, const void *pData ) = 0;
-	// Named by what it does: IParticleSnapshot slot 0 (CParticleSnapshot::Init)
-	virtual void InitSnapshot( HParticleSnapshot hSnapshot, int nParticleCount, int nRowCount, int nSliceCount, const void *pAttributeMap ) = 0;
+	// Named by what it does: IParticleSnapshot::InitFromData on the snapshot
+	virtual void InitSnapshotFromData( HParticleSnapshot hSnapshot, int nCount, const ParticleSnapshotAttributeData_t &data ) = 0;
+	// Named by what it does: IParticleSnapshot::Init on the snapshot
+	virtual void InitSnapshot( HParticleSnapshot hSnapshot, int nColumns, int nRows, int nSlices, const IParticleSnapshot::AttributeMapVector &attributeMap ) = 0;
 	// Named by what it does: a new procedural snapshot named sName with the data of hSource
 	virtual HParticleSnapshot CloneSnapshot( HParticleSnapshot hSource, const CUtlString &sName ) = 0;
 	virtual void SetSnapshotVector( HParticleSnapshot hSnapshot, int nX, int nY, int nZ, const int &nAttribute, Vector vecValue ) = 0;
