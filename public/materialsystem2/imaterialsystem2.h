@@ -21,8 +21,6 @@ class IRenderContext;
 class CRenderAttributes;
 class IMaterialMode;
 class CUtlString;
-struct MaterialRenderablePass_t;
-struct MaterialPassConstantBufferInfo_t;
 struct MaterialSystem2GlobalStats_t;
 struct RsStencilStateOverride_t;
 struct RsDepthBiasStateOverride_t;
@@ -35,6 +33,29 @@ typedef void ( *FrameUpdateFunc_t )();
 
 enum RenderShaderType_t : int;
 enum ProceduralResourceType_t : int;
+
+//-----------------------------------------------------------------------------
+// The state a material mode resolved for one draw: the dynamic combo of every
+// shader stage and the render state bits. Filled by IMaterialMode.
+//-----------------------------------------------------------------------------
+struct MaterialRenderablePass_t
+{
+	const IMaterialMode *pMode;
+	// Dynamic combo of each shader stage, indexed by RenderShaderType_t - 1; -1 for none
+	int dynamicComboArrayIdx[ 7 ];
+	uint32 nAllStateSetBits;
+	// Named by what it is: hash of the mode, the combos and the state bits
+	uint64 nHash;
+	int nFrameCount;
+};
+
+// One constant buffer a shader stage of a renderable pass binds
+struct MaterialPassConstantBufferInfo_t
+{
+	bool m_bIsBound;
+	CUtlStringToken m_bindingName;
+	int m_nView;
+};
 
 //-----------------------------------------------------------------------------
 // Source 2 material system, exposed as MATERIAL_SYSTEM2_INTERFACE_VERSION

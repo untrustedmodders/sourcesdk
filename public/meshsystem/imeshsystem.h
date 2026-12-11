@@ -25,12 +25,12 @@ class CUtlString;
 class ISceneObjectDesc;
 class ISceneWorld;
 class InfoForResourceTypeCModel;
-struct CModelMeshHandle;
+class CModelMeshHandle;
 struct MeshProjectedDecalInfo_t;
 struct TraceDataForDraw_t;
-struct HProjectedDecal__;
 
-typedef HProjectedDecal__ *HProjectedDecal;
+// The projected decal object of the mesh system
+DECLARE_POINTER_HANDLE( HProjectedDecal );
 
 //-----------------------------------------------------------------------------
 // Mesh system: models, mesh instances, projected decals and mesh ray traces.

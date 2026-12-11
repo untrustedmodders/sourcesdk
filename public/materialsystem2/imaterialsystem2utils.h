@@ -7,6 +7,8 @@
 
 #include "ifontmanager.h"
 #include "imaterial2.h"
+#include "meshbuilderbuffers.h"
+#include "textlayoutinfo.h"
 
 #include <appframework/iappsystem.h>
 #include <bitmap/imageformat_declarations.h>
@@ -23,10 +25,7 @@
 
 class IRenderContext;
 class CRenderAttributes;
-class CTextLayoutInfo;
 class IMaterialMode;
-struct CCharRenderGeometry;
-struct MeshBuilderBuffers_t;
 struct RsStencilStateOverride_t;
 struct RsDepthBiasStateOverride_t;
 struct RenderInputLayout_t__;
@@ -34,7 +33,6 @@ struct VertexColor_t;
 
 typedef RenderInputLayout_t__ *RenderInputLayout_t;
 
-enum LayoutPositionType_e : int;
 enum EGPUTextureCompressOptions_t : int;
 
 //-----------------------------------------------------------------------------

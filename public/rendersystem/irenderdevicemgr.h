@@ -16,12 +16,38 @@
 class KeyValues;
 class CMiniDumpComment;
 class IRenderDeviceSetup;
-class IRenderDeviceEventListener;
-struct RenderAdapterInfo_t;
 struct RenderDisplayMode_t;
 struct RenderDeviceInfo_t;
 
 typedef void ( *RenderModeChangeCallbackFunc_t )();
+
+// Description of a graphics adapter
+struct RenderAdapterInfo_t
+{
+	char m_pDriverName[ 512 ];
+	uint32 m_VendorID;
+	uint32 m_DeviceID;
+	uint32 m_SubSysID;
+	uint32 m_Revision;
+
+	// Cleared by the device managers, never set
+	bool m_bUnused;
+
+	int m_nDXSupportLevel;
+	int m_nMinDXSupportLevel;
+	int m_nMaxDXSupportLevel;
+	uint32 m_nDriverVersionHigh;
+	uint32 m_nDriverVersionLow;
+};
+
+abstract_class IRenderDeviceEventListener
+{
+public:
+	virtual void OnDeviceLost() = 0;
+	virtual void OnDeviceCreated() = 0;
+	virtual void OnDeviceRestored() = 0;
+	virtual void OnModeChanged( const RenderDeviceInfo_t &info ) = 0;
+};
 
 abstract_class IRenderDeviceMgr : public IAppSystem
 {

@@ -9,14 +9,41 @@
 #include <resourcesystem/resourcehandletypes.h>
 
 #include <tier0/platform.h>
+#include <tier0/utlstring.h>
 #include <tier0/utlstringtoken.h>
+#include <tier0/utlsymbollarge.h>
+#include <tier0/utlvector.h>
 #include <tier0/wchartypes.h>
 
 typedef uint32 HFont;
 
 template < class T > class CWeakHandle;
-struct FontAlias_t;
-struct FontAliasList_t;
+struct FontRange_t
+{
+	int _min;
+	int _max;
+};
+
+// One font of an alias group
+struct FontAlias_t
+{
+	CUtlSymbolLarge m_FontName;
+	CUtlSymbolLarge m_TrueFontName;
+	FontRange_t m_FontRange;
+	uint32 m_Font : 15;
+	uint32 m_bProportional : 1;
+	uint32 m_bGetFontUsed : 1;
+	uint32 m_bLoadFontUsed : 1;
+	uint32 m_bUnused : 14;
+};
+
+// The fonts of one tag
+struct FontAliasList_t
+{
+	CUtlString m_pTag;
+	CUtlStringToken m_nTagToken;
+	CUtlVector< FontAlias_t > m_FontAliases;
+};
 
 enum FontDrawType_t : int;
 
@@ -43,8 +70,8 @@ public:
 	virtual FontAliasList_t *FindFontAliasList( CUtlStringToken tagName ) = 0;
 	virtual void RemoveFontAliasList( const char *pTagName ) = 0;
 
-	// Font aliases of a tag, 32 bytes each
-	virtual FontAlias_t *GetFontAliases( const char *pTagName ) = 0;
+	// Font aliases of a tag ( FontAliasList_t::m_FontAliases )
+	virtual CUtlVector< FontAlias_t > *GetFontAliases( const char *pTagName ) = 0;
 
 	virtual HFont CreateFontAlias( const char *pFontName, const char *pTagName, bool bIsProportional ) = 0;
 	virtual HFont GetFont( const char *pFontName, const char *pTagName, bool bIsProportional ) = 0;

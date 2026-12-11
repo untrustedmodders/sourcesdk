@@ -6,6 +6,7 @@
 #endif
 
 #include "ifontmanager.h"
+#include "textlayoutinfo.h"
 
 #include <appframework/iappsystem.h>
 #include <mathlib/vector2d.h>
@@ -17,8 +18,6 @@
 
 class IRenderContext;
 class CRenderAttributes;
-class CTextLayoutInfo;
-struct CCharRenderGeometry;
 struct RenderViewport_t;
 
 //-----------------------------------------------------------------------------

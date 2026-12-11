@@ -19,19 +19,14 @@
 #include "tier0/utlstringtoken.h"
 #include "mathlib/vector.h"
 #include "mathlib/vector4d.h"
+#include "mathlib/mathlib.h"
 #include "bitmap/imageformat_declarations.h"
 #include "resourcesystem/resourcehandle.h"
 #include "resourcesystem/resourcehandletypes.h"
 
 class IRenderContext;
-class IRenderDevicePresentCallback;
-class IRenderShaderByteCode;
-class IRaytraceShaderBindingTable;
-class ITextureResidencyListener;
-class IMaxSwapChainDimensionsChangedListener;
-class IRenderDeviceFrameListener;
 class IRenderDeviceRefCounted;
-class IRenderReadCallback;
+class IUpscaler;
 class CBufferString;
 class CTextureDesc;
 class CTextureCreationDesc;
@@ -57,15 +52,11 @@ struct RenderDescriptorBinding_t;
 struct DataRecycleDelegate_t;
 struct BLASCreateDesc_t;
 struct TLASCreateDesc_t;
-struct TLASInstance_t;
 struct RayTracePipelineStateCreateDesc_t;
 struct ShaderBindingTableCreateDesc_t;
 struct OpacityMicromapCreateDesc_t;
-struct DeviceMemoryPoolCreateDesc_t;
-struct DeviceMemoryAllocationInfo_t;
 struct IndirectCommandsLayoutCreateDesc_t;
 struct IndirectExecutionSetCreateDesc_t;
-struct RenderReadRequest_t;
 struct Rect_t;
 struct Rect3D_t;
 class Color;
@@ -124,6 +115,204 @@ enum RenderDeviceAPI_t
 	RENDER_DEVICE_API_EMPTY,
 
 	RENDER_DEVICE_API_MAX
+};
+
+// The targets a render context draws into
+struct RenderTargetDesc_t
+{
+	HRenderTexture m_pColorTargets[ 8 ];
+	HRenderTexture m_hDepthTarget;
+
+	// Variable shading rate image: the render area divided by its texel size gives its dimensions
+	HRenderTexture m_hShadingRateTarget;
+
+	// Array slice of each target
+	int m_nColorTargetIndices[ 8 ];
+	RenderColorSpace_t m_allowSrgbWrite[ 8 ];
+	int m_nDepthTargetIndex;
+	int16 m_nColorTargetCount;
+	bool m_bReadOnlyDepthStencil : 1;
+};
+
+enum TextureDecodingFlags_t : int
+{
+	TEXTURE_DECODE_FLAGS = 0,
+	TEXTURE_DECODE_COLOR_DILATION = 0x1,
+	TEXTURE_DECODE_CONVERT_TO_YCOCG_DXT5 = 0x2
+};
+
+enum RuntimeTextureSpecificationFlags_t : int
+{
+	TSPEC_FLAGS = 0,
+	TSPEC_RENDER_TARGET = 0x1,
+	TSPEC_VERTEX_TEXTURE = 0x2,
+	TSPEC_UNFILTERABLE_OK = 0x4,
+	TSPEC_RENDER_TARGET_SAMPLEABLE = 0x8,
+	TSPEC_NO_LOD = 0x10,
+
+	// Six faces
+	TSPEC_CUBE_TEXTURE = 0x20,
+
+	// m_nDepth is the depth of the volume
+	TSPEC_VOLUME_TEXTURE = 0x40,
+
+	// m_nDepth is the slice count
+	TSPEC_TEXTURE_ARRAY = 0x80,
+
+	TSPEC_TEXTURE_GEN_MIP_MAPS = 0x100,
+	TSPEC_SHARED_RESOURCE = 0x200,
+	TSPEC_UAV = 0x400,
+	TSPEC_INPUT_ATTACHMENT = 0x800,
+	TSPEC_CUBE_CAN_SAMPLE_AS_ARRAY = 0x1000,
+	TSPEC_LINEAR_COLOR_SPACE = 0x2000,
+
+	// Memory comes from a device memory pool (AllocateTextureInPool)
+	TSPEC_POOL_ALLOCATED = 0x4000
+};
+
+// Dimensions and format of a texture
+class CTextureDesc
+{
+public:
+	int16 m_nWidth;
+	int16 m_nHeight;
+
+	// Depth of a volume texture, slice count of an array
+	int16 m_nDepth;
+
+	int16 m_nNumMipLevels;
+	TextureDecodingFlags_t m_nDecodeFlags;
+	ImageFormat m_nImageFormat;
+	RuntimeTextureSpecificationFlags_t m_nFlags;
+	int16 m_nDisplayRectWidth;
+	int16 m_nDisplayRectHeight;
+	int16 m_nMotionVectorsMaxDistanceInPixels;
+};
+
+// A buffer readback the caller polls through the device
+struct RenderReadRequest_t
+{
+	int m_nSize;
+	void *m_pData;
+	bool m_bComplete;
+	bool m_bConsumed;
+};
+
+enum RaytraceBuildFlags_t : int
+{
+	RAYTRACE_BUILD_FLAGS_NONE = 0,
+	RAYTRACE_BUILD_FLAGS_ALLOW_UPDATE = 0x1,
+	RAYTRACE_BUILD_FLAGS_FAST_TRACE = 0x2,
+	RAYTRACE_BUILD_FLAGS_FAST_BUILD = 0x4,
+	RAYTRACE_BUILD_FLAGS_ALLOW_COMPACT = 0x8,
+
+	// Lets shaders read the vertex positions back from the structure
+	RAYTRACE_BUILD_FLAGS_ALLOW_DATA_ACCESS = 0x10
+};
+
+enum RaytraceInstanceFlags_t : int
+{
+	RAYTRACE_INSTANCE_FLAGS_NONE = 0,
+	RAYTRACE_INSTANCE_FLAGS_CULL_DISABLE = 0x1,
+	RAYTRACE_INSTANCE_FLAGS_CULL_FRONT = 0x2,
+	RAYTRACE_INSTANCE_FLAGS_FORCE_OPAQUE = 0x4,
+	RAYTRACE_INSTANCE_FLAGS_FORCE_TRANSPARENT = 0x8
+};
+
+// One instance of a top level acceleration structure
+struct TLASInstance_t
+{
+	RenderBLASHandle_t m_hBLAS;
+	uint32 m_nCustomId : 24;
+
+	// Must not be 0: an instance no ray can hit is a fatal error
+	uint32 m_nMask : 8;
+
+	// 4 bits are used
+	RaytraceInstanceFlags_t m_nFlags;
+
+	matrix3x4_t m_mLocalToWorld;
+
+	// Kept by the structure per instance, not passed to the device
+	uint32 m_nInstanceData;
+};
+
+// Where the device memory of a texture or buffer lives
+struct DeviceMemoryAllocationInfo_t
+{
+	// Native device memory handle
+	void *m_hDeviceMemory;
+
+	uint64 m_nOffset;
+	uint64 m_nSize;
+};
+
+// Handed to Present; called once when the frame has been presented. The callback may free itself.
+abstract_class IRenderDevicePresentCallback
+{
+public:
+	virtual void OnPresent() = 0;
+};
+
+// Compiled shader code, released by the device once the shader is created
+abstract_class IRenderShaderByteCode
+{
+public:
+	virtual ~IRenderShaderByteCode() {}
+	virtual uint32 GetSize() = 0;
+	virtual const void *GetBits() = 0;
+};
+
+abstract_class ITextureResidencyListener
+{
+public:
+	virtual void TextureBecameFullyResident( HRenderTexture hTexture ) = 0;
+	virtual void TextureBecameEvicted( HRenderTexture hTexture ) = 0;
+};
+
+abstract_class IMaxSwapChainDimensionsChangedListener
+{
+public:
+	virtual void OnMaxSwapChainDimensionsChanged( int nWidth, int nHeight ) = 0;
+};
+
+// Progress of the asynchronous shader compiles; called every few completed shaders and once all are done
+abstract_class IRenderAsyncShaderCompileListener
+{
+public:
+	virtual void OnAsyncShaderCompileProgress( int nCompleted, int nTotal ) = 0;
+};
+
+// Base of the readback callbacks; the data is delivered from the render thread
+abstract_class IRenderReadCallback
+{
+public:
+	virtual ~IRenderReadCallback() {}
+
+	// True once the callback no longer needs the data
+	virtual bool IsDoneWithData() = 0;
+};
+
+abstract_class IReadBufferCallback : public IRenderReadCallback
+{
+public:
+	virtual void OnReadBuffer( const uint8 *pData, int32 nSize ) = 0;
+};
+
+abstract_class IReadTexturePixelsCallback : public IRenderReadCallback
+{
+public:
+	// nRowCount rows of nRowPitch bytes
+	virtual void OnReadTexturePixels( const uint8 *pData, ImageFormat nFormat, int nWidth, int nHeight, int nRowCount, int nRowPitch ) = 0;
+};
+
+abstract_class IRaytraceShaderBindingTable
+{
+public:
+	virtual void BindRayGenShader( CUtlStringToken nShaderName ) = 0;
+	virtual void BindMissShader( CUtlStringToken nShaderName, uint32 nRayType ) = 0;
+	virtual void BindHitGroupForInstance( RenderTLASHandle_t hTLAS, CUtlStringToken nInstanceName, uint32 nRayType, CUtlStringToken nHitGroupName ) = 0;
+	virtual void BindHitGroupForGeometry( RenderTLASHandle_t hTLAS, CUtlStringToken nInstanceName, CUtlStringToken nGeometryName, uint32 nRayType, CUtlStringToken nHitGroupName ) = 0;
 };
 
 abstract_class IRenderDevice
@@ -297,9 +486,8 @@ public:
 	virtual void AddTextureResidencyListener( ITextureResidencyListener *pListener ) = 0;
 	virtual void RemoveTextureResidencyListener( ITextureResidencyListener *pListener ) = 0;
 
-	// Listeners whose first method gets ( nFrame, nCount ) every N frames, N from a convar (named by what they do)
-	virtual void AddDeviceFrameListener( IRenderDeviceFrameListener *pListener ) = 0;
-	virtual void RemoveDeviceFrameListener( IRenderDeviceFrameListener *pListener ) = 0;
+	virtual void AddAsyncShaderCompileListener( IRenderAsyncShaderCompileListener *pListener ) = 0;
+	virtual void RemoveAsyncShaderCompileListener( IRenderAsyncShaderCompileListener *pListener ) = 0;
 
 	virtual HRenderTexture GetSwapChainTexture( SwapChainHandle_t hSwapChain, SwapChainBuffer_t nBuffer ) = 0;
 	virtual void GetRenderTargetDescDimensions( const RenderTargetDesc_t &desc, int *pWidthOut, int *pHeightOut, RenderMultisampleType_t *pMultisampleTypeOut ) = 0;
@@ -466,9 +654,9 @@ public:
 	virtual void *CreateSuperSamplingContext( int nType ) = 0;
 	virtual bool IsSuperSamplingAvailable( int nType ) = 0;
 
-	// Wraps pObject in a ref counted holder released once the GPU finished the current frame
+	// Wraps the upscaler in a holder that deletes it once the GPU finished the current frame
 	// (named by what it does)
-	virtual void ReleaseAfterCurrentFrame( IRenderDeviceRefCounted *pObject ) = 0;
+	virtual void ReleaseAfterCurrentFrame( IUpscaler *pUpscaler ) = 0;
 
 	virtual void DefragmentGPUMemory( RenderDefragFlags_t nDefragFlags, bool bAsyncDefrag ) = 0;
 	virtual void BeginRenderingToSwapChain( SwapChainHandle_t hSwapChain ) = 0;
@@ -477,7 +665,9 @@ public:
 	// again (named by what it does)
 	virtual bool SubmitFrameCaptureData( void *pData, int nUnused, void *pContext ) = 0;
 
-	virtual RenderDeviceMemoryPoolHandle_t CreateDeviceMemoryPool( const DeviceMemoryPoolCreateDesc_t &desc ) = 0;
+	// The pool is at least nMinSize bytes, more when the memory requirements of the device ask for it
+	// (named by what it does)
+	virtual RenderDeviceMemoryPoolHandle_t CreateDeviceMemoryPool( uint64 nMinSize ) = 0;
 	virtual void DestroyDeviceMemoryPool( RenderDeviceMemoryPoolHandle_t hPool ) = 0;
 	virtual bool AllocateTextureInPool( RenderDeviceMemoryPoolHandle_t hPool, HRenderTexture hTexture, uint64 nOffset ) = 0;
 	virtual void FreeTextureFromPool( RenderDeviceMemoryPoolHandle_t hPool, HRenderTexture hTexture ) = 0;
@@ -517,10 +707,9 @@ public:
 	// Detaches the previous object and attaches pObject to the texture manager (named by what it does)
 	virtual void SetTextureManagerObserver( IRenderDeviceRefCounted *pObject ) = 0;
 
-	// Reads nMipCount mips (all when <= 0) from nFirstMip of the compiled texture data and hands them to
-	// pCallback; nRequestTag and nRequestFlags are stored in the request with the mip range. The callback
-	// type is the read callback interface of the module (IRenderReadCallback in its RTTI)
-	virtual bool ReadCompiledTextureMips( HRenderTexture hTexture, int nRequestTag, int nFirstMip, int nMipCount, int nRequestFlags, std::shared_ptr< IRenderReadCallback > pCallback ) = 0;
+	// Reads nMipCount mips (all when <= 0) from nFirstMip of the compiled texture data, converted to
+	// nFormat, and hands them to pCallback; nRequestTag is stored in the request with the mip range
+	virtual bool ReadCompiledTextureMips( HRenderTexture hTexture, int nRequestTag, int nFirstMip, int nMipCount, ImageFormat nFormat, std::shared_ptr< IReadTexturePixelsCallback > pCallback ) = 0;
 
 	// From RenderSystem/UseReverseDepth and RenderSystem/Use32BitDepthBuffer of gameinfo, set by InitDevice
 	bool m_bUseReverseDepth;
