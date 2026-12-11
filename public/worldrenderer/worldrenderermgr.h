@@ -68,8 +68,8 @@ public:
 	WorldGroupId_t m_worldGroupId;
 	// Set by CWorldRendererMgr::CreateWorld_Internal once the world is created
 	uint16 m_bLoaded : 1;
-	// Named by what it does: CreateWorld_Internal does not attach the visibility data when set
-	uint16 m_bSkipVisibility : 1;
+	// Named by what it does: CreateWorld_Internal loads the world's visibility resource and attaches it only when set
+	uint16 m_bLoadVisibility : 1;
 	uint16 m_bMarkedForDeletion : 1;
 	uint16 m_bHasWorldGeometry : 1;
 	uint16 m_bIsEmptyWorld : 1;

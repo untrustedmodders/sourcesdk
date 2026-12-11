@@ -12,18 +12,77 @@
 #include <tier0/utlvector.h>
 #include <resourcesystem/resourcehandle.h>
 #include <resourcesystem/resourcehandletypes.h>
+#include <resourcefile/resourcetype.h>
 
-struct CreateWorldInfo_t;
 class CThreadRWLock;
 class IWorld;
 class CEntityKeyValues;
 class IWorldReference;
 class CWorldVisibility;
 class IWorldLoadUnloadCallback;
-class IWorldVPKOverrideManager;
-class IWorldVPKReference;
+class IComputeWorldOriginCallback;
 class ISceneWorld;
 class CSceneObject;
+class CBufferString;
+
+// The request of IWorldRendererMgr::CreateWorld. The world reference keeps a copy of it.
+// Fields named by what they do say so in their comment
+struct CreateWorldInfo_t
+{
+	// "<empty>" creates an empty world
+	const char *m_pWorldName;
+	// The world VPK to mount when m_bMountWorldVPK is set; the world name when NULL or empty
+	const char *m_pFolder;
+	ISceneWorld *m_pSceneWorld;
+	// Asked for the transform of the world; a shared world whose transform differs is not reused when
+	// m_bLookUpBySpawnGroup is set
+	IComputeWorldOriginCallback *m_pComputeOriginCallback;
+	WorldGroupId_t m_worldGroupId;
+	SpawnGroupHandle_t m_hSpawnGroup;
+	ResourceManifestLoadPriority_t m_manifestLoadPriority;
+	// Named by what it does: the world is queued for ServiceWorldRequests instead of being loaded at once
+	bool m_bAsyncLoad;
+	// The world's visibility resource is loaded with it (cleared for "<empty>")
+	bool m_bLoadVis;
+	// Named by what it does: an existing world is looked up by m_hSpawnGroup instead of by name (with
+	// m_bPrecacheOnly too) and reused only when its transform matches
+	bool m_bLookUpBySpawnGroup;
+	bool m_bPrecacheOnly;
+	// Named by what it does: the flag IsWorldLoaded checks before it asks the geometry world
+	bool m_bCheckGeometryWorldLoaded;
+	// Named by what it does: the world reference creates and owns a scene world ("world renderer - <name>")
+	bool m_bCreateSceneWorld;
+	// Named by what it does: the world VPK overrides (IWorldVPKOverrideManager) are not asked when it is mounted
+	bool m_bIgnoreVPKOverrides;
+	// CreateWorld fails when the world VPK could not be mounted
+	bool m_bRequireMountVPK;
+	// Named by what it does: the world VPK is mounted with the world and unmounted with it
+	bool m_bMountWorldVPK;
+	bool m_bCanShareWithDifferentWorldGroupIds;
+	// Named by what it does: the geometry world hides the "world_layer_base" layer
+	bool m_bHideBaseLayer;
+};
+
+// A mounted world VPK (IWorldRendererMgr::MountWorldVPK); the last Release unmounts it
+abstract_class IWorldVPKReference
+{
+public:
+	virtual int AddRef() = 0;
+	virtual int Release() = 0;
+	// Named by what it does: the name the VPK was mounted with
+	virtual const char *GetVPKName() = 0;
+};
+
+// Redirects the world VPKs IWorldRendererMgr mounts (InstallWorldVPKOverrideManager). No class of the game implements
+// it; the slots are the ones the world renderer calls. Named by what they do
+abstract_class IWorldVPKOverrideManager
+{
+public:
+	// True with the VPK to mount instead in pOutVPKPath; pContext is handed back to the other two
+	virtual bool GetWorldVPKOverride( const char *pszWorldName, CBufferString *pOutVPKPath, void **ppContext ) = 0;
+	virtual void OnWorldVPKOverrideMounted( const char *pszVPKPath, void *pContext ) = 0;
+	virtual void OnWorldVPKOverrideUnmounted( const char *pszVPKPath, void *pContext ) = 0;
+};
 
 // The renderable pair of one scene object of a world node (SceneObject_t::m_renderableModel / m_renderable),
 // copied without taking references

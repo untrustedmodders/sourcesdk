@@ -51,24 +51,7 @@ struct SceneLayerOutputs_t
 };
 
 // Render state overrides of a layer, filled by the client render pipeline (depth bias from sc_shadow_depth_bias*).
-// They belong to the render
-// system; defined here until a rendersystem header declares them
-struct RsStencilStateDesc_t
-{
-	// RsStencilOp_t / RsComparison_t values
-	uint16 m_bStencilEnable : 1;
-	uint16 m_frontStencilFailOp : 3;
-	uint16 m_frontStencilDepthFailOp : 3;
-	uint16 m_frontStencilPassOp : 3;
-	uint16 m_frontStencilFunc : 3;
-	uint16 m_backStencilFailOp : 3;
-	uint16 m_backStencilDepthFailOp : 3;
-	uint16 m_backStencilPassOp : 3;
-	uint16 m_backStencilFunc : 3;
-	uint8 m_nStencilReadMask;
-	uint8 m_nStencilWriteMask;
-};
-
+// They belong to the render system; defined here until a rendersystem header declares them
 struct RsStencilStateOverride_t
 {
 	uint16 m_nStencilRefValue;

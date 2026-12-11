@@ -12,32 +12,32 @@
 
 #include <appframework/iappsystem.h>
 #include <materialsystem2/imaterial2.h>
+#include <materialsystem2/meshbuilderbuffers.h>
+#include <materialsystem2/textlayoutinfo.h>
 #include <mathlib/vector.h>
 #include <resourcesystem/resourcehandle.h>
 #include <resourcesystem/resourcehandletypes.h>
 #include <scenesystem/isceneview.h>
+#include <tier0/utlstringtoken.h>
+#include <bitmap/imageformat_declarations.h>
 
 #include <functional>
 
 class CSceneObject;
 class CSceneLightObject;
+class CSceneLightObjectBase;
 class ISceneObjectDesc;
 class ISceneWorld;
 class ISceneView;
 class ISceneLayer;
 class ISceneViewDebugOverlays;
-class ISceneSystemListener;
-class ISceneSystemLightListener;
-class ISceneObjectDeletionListener;
 class CFrustum;
 class IRenderDevice;
 class IRenderContext;
 class IRayTraceSceneWorld;
 class CRenderAttributes;
 class CBufferString;
-class CTextLayoutInfo;
 class CPVSBits;
-class CSceneSystemStencilState;
 class CDistanceFieldScene;
 class CSparseShadowTree;
 class FourVectors;
@@ -46,24 +46,134 @@ class Vector4D;
 class QAngle;
 struct AABB_t;
 struct matrix3x4_t;
+class matrix3x4a_t;
 struct LightDesc_t;
-struct MeshBuilderBuffers_t;
-struct SceneObjectBuffers_t;
-struct SceneScratchRenderTargetInfo_t;
-struct PipelineRenderTargetInfo_t;
 struct SceneSystemPerFrameStats_t;
 struct SceneSystemTransformEntry_t;
 struct SceneSystemFrameStatsEntry_t;
 struct RenderInputLayoutField_t;
-struct CSimpleStaticShapeDesc;
 struct PerViewConstantBuffer_t;
 struct RenderTargetDesc_t;
+struct RsDepthStencilStateDesc_t;
 struct SceneObjectTrackEntry_t;
 class VMatrix;
 
 FORWARD_DECLARE_HANDLE( SwapChainHandle_t );
 FORWARD_DECLARE_HANDLE( RenderBufferHandle_t );
 FORWARD_DECLARE_HANDLE( RenderInputLayout_t );
+FORWARD_DECLARE_HANDLE( VertexBufferHandle_t );
+FORWARD_DECLARE_HANDLE( IndexBufferHandle_t );
+
+enum RenderMultisampleType_t : uint8;
+enum RenderColorSpace_t : uint8;
+enum RsStencilOp_t : uint8;
+enum RsComparison_t : uint8;
+
+// ISceneSystem::GetWellKnownShape: a shape whose buffers the scene system creates at startup
+struct CSimpleStaticShapeDesc
+{
+	int m_nNumVertices;
+	int m_nNumIndices;
+	VertexBufferHandle_t m_hVertexBuffer;
+	IndexBufferHandle_t m_hIndexBuffer;
+};
+
+// The stencil state of a scene object (ISceneSystem::SceneObject_SetStencilState). The read and write masks are the
+// stencil bits the layer allocates for the tokens (0 ends a list)
+struct CSceneSystemStencilState
+{
+	CUtlStringToken m_nStencilReadIDs[ 8 ];
+	CUtlStringToken m_nStencilWriteIDs[ 8 ];
+	RsStencilOp_t m_frontStencilFailOp;
+	RsStencilOp_t m_frontStencilDepthFailOp;
+	RsStencilOp_t m_frontStencilPassOp;
+	RsComparison_t m_frontStencilFunc;
+	RsStencilOp_t m_backStencilFailOp;
+	RsStencilOp_t m_backStencilDepthFailOp;
+	RsStencilOp_t m_backStencilPassOp;
+	RsComparison_t m_backStencilFunc;
+	// Named by what they do: when set, m_nStencilWriteMask is the write mask instead of the bits of m_nStencilWriteIDs
+	bool m_bOverrideStencilWriteMask;
+	uint8 m_nStencilWriteMask;
+};
+
+// How a scratch render target is sized
+enum SceneScratchRenderTargetSize_t
+{
+	SCENE_RTS_USE_SPECIFIED_DIMENSIONS = 0,
+	SCENE_RTS_MONITOR_SIZE = 1,
+	// The window of m_hSwapChain divided by m_nDivisor
+	SCENE_RTS_SWAP_CHAIN_WINDOW_SIZE = 2,
+};
+
+// One scratch render target of ISceneSystem::AllocateScratchRenderTargets
+struct SceneScratchRenderTargetInfo_t
+{
+	SceneScratchRenderTargetSize_t m_Size;
+	union
+	{
+		int m_nWidth;
+		int m_nDivisor;
+	};
+	int m_nHeight;
+	SwapChainHandle_t m_hSwapChain;
+	ImageFormat m_Format;
+	RenderMultisampleType_t m_nMultisampleType;
+	// Texture specification flags (TSPEC_*) of the target
+	uint32 m_nTextureSpecFlags;
+};
+
+// The buffers of ISceneSystem::CreateAnimatableSceneObjectFromBuffers, handed to CreateSceneObjectFromBuffers
+struct SceneObjectBuffers_t
+{
+	RenderBufferHandle_t m_hDebugIndexBuffer;
+	RenderBufferHandle_t m_hDebugVertexBuffer;
+	Vector m_vecBoundMin;
+	Vector m_vecBoundMax;
+	int m_nRenderPrimType;
+	int m_nIndexCount;
+	int m_nVertexCount;
+};
+
+// Filled by ISceneSystem::ComputePipelineRenderTargetInfo: the render target size (a multiple of 4 when it comes from
+// the back buffer) and the multisample type. Passed to IRenderingPipeline::AddLayersToView, whose layers copy the
+// colour space
+struct PipelineRenderTargetInfo_t
+{
+	int m_nWidth;
+	int m_nHeight;
+	RenderMultisampleType_t m_nMultisampleType;
+	RenderColorSpace_t m_nColorSpace;
+};
+
+// ISceneSystem::AddListener. No class of the game implements it; the slots are the ones the scene system calls.
+// Named by what they do
+abstract_class ISceneSystemListener
+{
+public:
+	// When the scene system has finished its initialization, or at once for a listener added later
+	virtual void OnSceneSystemInitialized() = 0;
+	// After the scene system has refreshed the table of its global render buffers
+	virtual void OnGlobalBuffersUpdated() = 0;
+};
+
+// ISceneSystem::AddLightListener; every scene world is one (it keeps the directional lights of the world).
+// Named by what they do
+abstract_class ISceneLightListener
+{
+public:
+	virtual void OnLightAdded( CSceneLightObjectBase *pLight ) = 0;
+	// Before the light is destroyed
+	virtual void OnLightRemoved( CSceneLightObjectBase *pLight ) = 0;
+};
+
+// ISceneSystem::AddObjectDeletionListener. No class of the game implements it; the slot is the one the scene system
+// calls. Named by what it does: called for every object the scene system really deletes, before it is freed
+abstract_class ISceneObjectDeletionListener
+{
+public:
+	virtual void OnSceneObjectDeleted( CSceneObject *pObject ) = 0;
+};
 
 // Builds a template view; registered by name with InstallTemplateViewFactory
 typedef ISceneView *SceneTemplateViewFactoryFunc_t( const char *pszName, const ISceneView *pParentView, void *pContext );
@@ -184,7 +294,8 @@ public:
 	virtual void MoveObjectToWorld( CSceneObject *pObject, ISceneWorld *pWorld ) = 0;
 
 	virtual void FrameUpdate( bool bRendering ) = 0;
-	virtual void AllocateScratchRenderTargets( CUtlStringToken pipeline, int nWidth, int nHeight, const SceneScratchRenderTargetInfo_t *pInfo ) = 0;
+	// Replaces the scratch targets registered for the pipeline with the nCount targets of pTargets
+	virtual void AllocateScratchRenderTargets( CUtlStringToken pipeline, int nCount, const SceneScratchRenderTargetInfo_t *pTargets ) = 0;
 	// MSVC orders the two in reverse
 	virtual void ComputePipelineRenderTargetInfo( SwapChainHandle_t hSwapChain, bool bForceMSAAOff, PipelineRenderTargetInfo_t *pInfo ) = 0;
 	virtual void ComputePipelineRenderTargetInfo( int nWidth, int nHeight, int nMultisampleType, bool bForceMSAAOff, PipelineRenderTargetInfo_t *pInfo ) = 0;
@@ -192,8 +303,9 @@ public:
 
 	// Named by what it does: a flag FrameUpdate reads while it sizes the scratch targets
 	virtual void SetScratchTargetsForceRealloc( bool bForce ) = 0;
-	// Named by what they do: the stats entry of the frame being built and the per-frame counters block
-	virtual SceneSystemFrameStatsEntry_t *GetCurrentFrameStatsEntry() = 0;
+	// Named by what they do: the stats entries of the frame being built (one of two lists that alternate every frame)
+	// and the per-frame counters block
+	virtual CUtlVector< SceneSystemFrameStatsEntry_t > *GetCurrentFrameStatsEntry() = 0;
 	virtual int *GetFrameCounters() = 0;
 	virtual void GetStatsSummaryString( CBufferString *pOut ) = 0;
 	// Named by what it does: GetStatsSummaryString with a prefix in front of every line
@@ -206,9 +318,11 @@ public:
 	virtual void BindTransformSlot( IRenderContext *pRenderContext, int nSlot, int nFirstTransform, bool bUnused ) = 0;
 	// Named by what it does: binds the whole transform buffer with a stride of 4
 	virtual void BindTransformBuffer( IRenderContext *pRenderContext, int nSlot ) = 0;
+	// Named by what they do: nCount 32-byte per-instance entries (returned; pFirstIndex gets the index of the first)
+	// that reference nTransformCount identity transforms (ppTransforms); the first form uses nCount for both.
 	// MSVC orders the two in reverse
-	virtual SceneSystemTransformEntry_t *AllocateFrameScopedTransforms( int nCount, int *pFirstIndex, SceneSystemTransformEntry_t **ppTransforms ) = 0;
-	virtual SceneSystemTransformEntry_t *AllocateFrameScopedTransforms( int nAlignment, int nCount, int *pFirstIndex, SceneSystemTransformEntry_t **ppTransforms ) = 0;
+	virtual SceneSystemTransformEntry_t *AllocateFrameScopedTransforms( int nCount, int *pFirstIndex, matrix3x4a_t **ppTransforms ) = 0;
+	virtual SceneSystemTransformEntry_t *AllocateFrameScopedTransforms( int nCount, int nTransformCount, int *pFirstIndex, matrix3x4a_t **ppTransforms ) = 0;
 	// Named by what they do: 8-byte and 4-byte entries from two more frame scoped stacks; pFirstIndex is -1 when full
 	virtual void **AllocateFrameScopedPointers( int nCount, int *pFirstIndex ) = 0;
 	virtual uint32 *AllocateFrameScopedIndices( int nCount, int *pFirstIndex ) = 0;
@@ -269,7 +383,9 @@ public:
 	virtual void SceneObject_UpdateFlagsBasedOnMaterial( CSceneObject *pObject ) = 0;
 	// Named by what they do: a stencil state kept in the scene system's table, referenced from the extra data
 	virtual void SceneObject_SetStencilState( CSceneObject *pObject, const CSceneSystemStencilState *pState ) = 0;
-	virtual const CSceneSystemStencilState *SceneObject_GetStencilState( const CSceneObject *pObject, CSceneSystemStencilState *pOut ) = 0;
+	// Named by what it does: the object's stencil state as a render state, with the stencil bits of its tokens allocated
+	// in pLayer; NULL (and pOut untouched) when the object has none
+	virtual RsDepthStencilStateDesc_t *SceneObject_GetStencilState( const CSceneObject *pObject, RsDepthStencilStateDesc_t *pOut, const ISceneLayer *pLayer ) = 0;
 	virtual void SceneObject_SetMaterialOverride( CSceneObject *pObject, IMaterial2 *pMaterial ) = 0;
 	// Named by what it does: the material override of one layer, -1 for all of them
 	virtual void SceneObject_SetLayerMaterialOverride( CSceneObject *pObject, int nLayer, IMaterial2 *pMaterial, bool bEnable ) = 0;
@@ -319,12 +435,13 @@ public:
 	// A box of the world that culls (or keeps) objects; returns its id
 	virtual int AddCullingBox( ISceneWorld *pWorld, int nMode, const Vector &vecOrigin, const QAngle &angAngles, const Vector &vecExtents ) = 0;
 	virtual void RemoveCullingBox( ISceneWorld *pWorld, int nBox ) = 0;
-	virtual bool SceneObject_GetMaterialsForObject( const CSceneObject *pObject, CUtlVector< HMaterialWeak > &outMaterials, CUtlVector< int > &outMaterialLayers ) = 0;
+	// Asks the object type first (ISceneObjectDesc::GetMaterialsForObject); one 16-bit value per material
+	virtual bool SceneObject_GetMaterialsForObject( const CSceneObject *pObject, CUtlVector< HMaterialWeak > &outMaterials, CUtlVector< uint16 > &outMaterialLayers ) = 0;
 
 	// Named by what they do: two lists of listeners, one called back for light objects, one for every object the
 	// scene system really deletes
-	virtual void AddLightListener( ISceneSystemLightListener *pListener ) = 0;
-	virtual void RemoveLightListener( ISceneSystemLightListener *pListener ) = 0;
+	virtual void AddLightListener( ISceneLightListener *pListener ) = 0;
+	virtual void RemoveLightListener( ISceneLightListener *pListener ) = 0;
 	virtual void AddObjectDeletionListener( ISceneObjectDeletionListener *pListener ) = 0;
 	virtual void RemoveObjectDeletionListener( ISceneObjectDeletionListener *pListener ) = 0;
 

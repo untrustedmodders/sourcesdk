@@ -17,8 +17,8 @@
 
 class ITonemapSystem;
 class IVolumetricFog;
-class CWindController;
-class CCharacterDecalRenderer;
+class IWindController;
+class ICharacterDecalRenderer;
 class IRenderingPipeline;
 class IRenderGraphBuilder;
 class IProceduralLayerRenderer;
@@ -60,8 +60,8 @@ public:
 	virtual void DestroyVolumetricFog( IVolumetricFog *pVolumetricFog ) = 0;
 
 	// NULL unless the scene system has wind enabled.
-	virtual CWindController *CreateWindController() = 0;
-	virtual void DestroyWindController( CWindController *pWindController ) = 0;
+	virtual IWindController *CreateWindController() = 0;
+	virtual void DestroyWindController( IWindController *pWindController ) = 0;
 
 	virtual void RegisterRenderingPipeline( IRenderingPipeline *pPipeline ) = 0;
 	virtual void UnregisterRenderingPipeline( IRenderingPipeline *pPipeline ) = 0;
@@ -98,8 +98,8 @@ public:
 	virtual CSceneObject *CreateModelPreviewObject( ISceneWorld *pWorld, CModel *pModel, int nFlags ) = 0;
 
 	// NULL unless the scene system has character decals enabled.
-	virtual CCharacterDecalRenderer *CreateCharacterDecalRenderer() = 0;
-	virtual void DestroyCharacterDecalRenderer( CCharacterDecalRenderer *pRenderer ) = 0;
+	virtual ICharacterDecalRenderer *CreateCharacterDecalRenderer() = 0;
+	virtual void DestroyCharacterDecalRenderer( ICharacterDecalRenderer *pRenderer ) = 0;
 
 	// Named by the data they work on, only partly traced: a transform composed from two matrices and bounds, a
 	// render mode set on an object, the screen bounds of an object, its draw list for a pass, the bounds of its
