@@ -16,6 +16,8 @@
 #include "appframework/iappsystem.h"
 #include "mathlib/vector.h"
 #include "tier0/utlvector.h"
+#include "vphysics2/rnqueries.h"
+#include "vphysics2/physicscontact.h"
 
 class IVPhysics2World;
 class IPhysicsShape;
@@ -69,20 +71,6 @@ struct VPhysXAggregateData_t;
 struct DebugSceneObjectParams_t;
 struct SceneObjectBuffers_t;
 
-// Result types returned by value. Their layouts are not reconstructed: the shape casts,
-// closest point queries and mass property helpers return them through the hidden return
-// pointer on both platforms, the linear casts in RAX on Linux (8 bytes: a 3-bit status and
-// the fraction)
-struct RnShapeCastResult_t;
-struct RnLinearCastResult_t;
-struct RnClosestPointsResult_t;
-struct RnMassProperties_t;
-struct RnContactManifold_t;
-
-// Swept transform of a linear cast: start and end position and start and end rotation
-// (the rotations are sign-aligned before the cast)
-struct RnSweptTransform_t;
-
 // Pointer and element count pair, passed by value
 struct RnElementSpan_t
 {
@@ -93,15 +81,11 @@ struct RnElementSpan_t
 //-----------------------------------------------------------------------------
 // VPhysics2_Interface_001 (CVPhysics2Interface in vphysics2).
 //
-// There is no symbol source for this interface in a build close to CS2; names
-// come from the Dota 2 (2017 DWARF, 2018 Mach-O) IVPhysics2 / CVPhysics2Interface
-// where the CS2 body does the same thing, from the exported Rn* functions the
-// thunks call and from strings, and are otherwise named by what the CS2 body does.
 // The overload sets are declared in their Linux order; MSVC places each set at
-// its first declaration in reverse order, as the Windows binary has it.
+// its first declaration in reverse order.
 // The parameter types of the query overloads (ShapeCast, LinearCast,
 // ClosestPoints, Collide, ComputeMassProperties) are inferred from how the
-// bodies read them; their slots are verified on both platforms.
+// implementation reads them.
 //-----------------------------------------------------------------------------
 abstract_class IVPhysics2 : public IAppSystem
 {
@@ -154,7 +138,7 @@ public:
 	virtual RnShapeCastResult_t ShapeCast( const Vector *pPoints, int nPointCount, int nFlags, const CTransform &xform, const IPhysicsShape *pShape, const Vector &vDelta ) = 0;
 	virtual RnShapeCastResult_t ShapeCast( const Vector *pPoints, int nPointCount, int nFlags, const CTransform &xform, const IPhysicsShape *pShape, const Vector &vDelta, float flRadius ) = 0;
 
-	// Dota 2 names (LinearCast): time of impact of two shapes moving along swept transforms
+	// Time of impact of two shapes moving along swept transforms
 	virtual RnLinearCastResult_t LinearCast( const RnSweptTransform_t &sweepA, IPhysicsShape *pShapeA, const RnSweptTransform_t &sweepB, IPhysicsShape *pShapeB ) = 0;
 	virtual RnLinearCastResult_t LinearCast( const RnSweptTransform_t &sweepA, const RnHull_t *pHullA, const RnSweptTransform_t &sweepB, const RnHull_t *pHullB ) = 0;
 	virtual RnLinearCastResult_t LinearCast( const RnSweptTransform_t &sweepA, const Ray_t &shapeA, const RnSweptTransform_t &sweepB, const Ray_t &shapeB ) = 0;
@@ -176,7 +160,7 @@ public:
 	virtual RnClosestPointsResult_t ClosestPoints( const CTransform &xformA, const Ray_t &shapeA, const CTransform &xformB, const RnHull_t *pHullB, const Vector &vScaleB ) = 0;
 	virtual RnClosestPointsResult_t ClosestPoints( const matrix3x4_t &xformA, int nPointCountA, const matrix3x4_t &xformB, const Vector *pPointsB, int nPointCountB, int nMaxIterations ) = 0;
 
-	// Dota 2 names: distance between two point clouds, in place and transformed (0 when closer
+	// Distance between two point clouds, in place and transformed (0 when closer
 	// than 1/8)
 	virtual float GetDistanceBetweenHulls( const Vector *pPointsA, int nPointCountA, const Vector *pPointsB, int nPointCountB ) = 0;
 	virtual float GetDistanceBetweenHulls( const matrix3x4_t &xformA, const Vector *pPointsA, int nPointCountA, const matrix3x4_t &xformB, const Vector *pPointsB, int nPointCountB ) = 0;
@@ -190,11 +174,11 @@ public:
 
 	// Named by what they do: contact manifolds of capsule-capsule, hull-hull, capsule-hull,
 	// sphere-hull and sphere-mesh pairs (the floats are the radii)
-	virtual bool Collide( float flRadiusA, float flRadiusB, RnContactManifold_t *pManifold, const RnCapsule_t &capsuleA, const CTransform &xformA, const RnCapsule_t &capsuleB, const CTransform &xformB, float flMargin ) = 0;
-	virtual bool Collide( RnContactManifold_t *pManifold, const RnHull_t *pHullA, const CTransform &xformA, const Vector &vScaleA, const RnHull_t *pHullB, const CTransform &xformB, const Vector &vScaleB, float flMargin ) = 0;
-	virtual bool Collide( float flRadiusA, float flMargin, RnContactManifold_t *pManifold, const RnCapsule_t &capsuleA, const CTransform &xformA, const RnHull_t *pHullB, const CTransform &xformB, const Vector &vScaleB ) = 0;
-	virtual bool Collide( float flRadiusA, RnContactManifold_t *pManifold, const RnSphere_t &sphereA, const CTransform &xformA, const RnHull_t *pHullB, const CTransform &xformB, const Vector &vScaleB ) = 0;
-	virtual bool Collide( RnContactManifold_t *pManifold, const RnSphere_t &sphereA, const CTransform &xformA, const RnMesh_t *pMeshB, const CTransform &xformB, const Vector &vScaleB, float flRadiusA ) = 0;
+	virtual bool Collide( float flRadiusA, float flRadiusB, Manifold_t *pManifold, const RnCapsule_t &capsuleA, const CTransform &xformA, const RnCapsule_t &capsuleB, const CTransform &xformB, float flMargin ) = 0;
+	virtual bool Collide( Manifold_t *pManifold, const RnHull_t *pHullA, const CTransform &xformA, const Vector &vScaleA, const RnHull_t *pHullB, const CTransform &xformB, const Vector &vScaleB, float flMargin ) = 0;
+	virtual bool Collide( float flRadiusA, float flMargin, Manifold_t *pManifold, const RnCapsule_t &capsuleA, const CTransform &xformA, const RnHull_t *pHullB, const CTransform &xformB, const Vector &vScaleB ) = 0;
+	virtual bool Collide( float flRadiusA, Manifold_t *pManifold, const RnSphere_t &sphereA, const CTransform &xformA, const RnHull_t *pHullB, const CTransform &xformB, const Vector &vScaleB ) = 0;
+	virtual bool Collide( Manifold_t *pManifold, const RnSphere_t &sphereA, const CTransform &xformA, const RnMesh_t *pMeshB, const CTransform &xformB, const Vector &vScaleB, float flRadiusA ) = 0;
 
 	// Convex hull geometry (RnHullCreate*). A NULL pDestHull allocates a new hull
 	virtual RnHull_t *CreateBoxHull( const Vector &vCenter, const Vector &vHalfExtents, RnHull_t *pDestHull ) = 0;
@@ -281,10 +265,11 @@ public:
 	// data, 0 when either body is missing
 	virtual float ComputeJointError( const void *pJoint ) = 0;
 
-	// Named by what they do: reference counted arrays of nCount 224-byte entries, taken from
-	// and returned to per-count lock-free free lists (up to 15 entries)
-	virtual void *AllocPooledArray( uint32 nCount ) = 0;
-	virtual void FreePooledArray( void *pArray ) = 0;
+	// Named by what they do: manifold arrays of nCount entries, taken from and returned to
+	// per-count lock-free free lists (up to 15 entries). The contacts hold their manifolds in
+	// these arrays (PhysicsContact_t::m_pManifolds)
+	virtual CUtlSharedArray< Manifold_t > *AllocPooledArray( uint32 nCount ) = 0;
+	virtual void FreePooledArray( CUtlSharedArray< Manifold_t > *pArray ) = 0;
 
 	virtual void DestroyTaggedGeometry( uintp nTaggedGeometry ) = 0;
 
@@ -326,13 +311,13 @@ public:
 	virtual void SetVConComm( IVConComm *pVConComm ) = 0;
 	virtual void RunVConCommFrame() = 0;
 
-	// True while the VConsole link has any state flag set (Dota 2: IsConCommActive)
+	// True while the VConsole link has any state flag set
 	virtual bool IsConCommActive() = 0;
 	virtual bool StreamToPhysicsDebugger( bool bStart ) = 0;
 	virtual bool IsStreamingToPhysicsDebugger() = 0;
 	virtual CRefPtr< CVPhysSerialStreamSnapshot > CreateSerialStreamSnapshot( const void *pSource ) = 0;
 
-	// Returns NULL in CS2
+	// Returns NULL
 	virtual CVPhysSerialStreamSnapshot *GetSerialStreamSnapshot() = 0;
 	virtual CRefPtr< CVPhysDataDescConvertor > CreateDataDescConvertor( const void *pDataDesc ) = 0;
 
@@ -345,12 +330,12 @@ public:
 	// Debug draws every world (physics_debug_draw)
 	virtual void DebugDrawWorlds( IVPhysicsDebugOverlay *pOverlay ) = 0;
 
-	// Dota 2 names (CreateDebugSceneObject); the update rebuilds the buffers of an existing one
+	// The update rebuilds the buffers of an existing one
 	virtual CSceneObject *CreateDebugSceneObject( const DebugSceneObjectParams_t &params, SceneObjectBuffers_t *pBuffers ) = 0;
 	virtual void DestroyDebugSceneObject( CSceneObject *pSceneObject ) = 0;
 	virtual void UpdateDebugSceneObject( const DebugSceneObjectParams_t &params, CSceneObject *pSceneObject, SceneObjectBuffers_t *pBuffers ) = 0;
 
-	// Named by its neighbours: empty in CS2
+	// Named by its neighbours: empty
 	virtual void FlushDebugDraw() = 0;
 
 	// Named by what it does: copies the 0x41C-byte block at pParams into every world (the
@@ -359,7 +344,7 @@ public:
 
 	virtual const char *GetMassDescription( float flMass ) = 0;
 
-	// Dota 2 name; returns the dictionary member at +136
+	// Returns the dictionary member at +136
 	virtual IPhysIntersectionDictionary *GetIntersectionDictionaryInternal() = 0;
 };
 

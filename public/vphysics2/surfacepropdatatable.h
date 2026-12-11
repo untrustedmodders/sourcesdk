@@ -8,6 +8,7 @@
 #include "tier0/utlstring.h"
 
 class IPhysSurfacePropertyController;
+class KeyValues3;
 
 //-----------------------------------------------------------------------------
 // The base of the surface property tables. It has no virtual table and no data members (an empty
@@ -25,19 +26,18 @@ class CSurfacePropDataTableBase
 // it and CGameSurfacePropertiesList, the list of the game, from that. Four slots on both
 // platforms, no virtual destructor.
 //
-// The first three are pure here and have no name source; each comment says what
-// CGameSurfacePropertiesList does in them. Their parameters are not recovered: the declarations
-// describe the slots, not how to call them.
+// The first three are pure here and are named by what CGameSurfacePropertiesList does in them.
 //-----------------------------------------------------------------------------
 abstract_class CSurfacePropReloadableDataTableBase : public CSurfacePropDataTableBase
 {
 public:
-	// Resets the element count and frees the entries
-	virtual void Unk_0() = 0;
-	// Copies one 32-byte entry over another
-	virtual void Unk_1() = 0;
-	// Parses one surface property block ("maxspeedfactor", "jumpfactor", "isstairs", ...)
-	virtual void Unk_2() = 0;
+	// Sets the number of entries, giving every entry its default values (none for 0)
+	virtual void SetEntryCount( int nCount ) = 0;
+	// Copies the 32-byte entry nFrom over the entry nTo
+	virtual void CopyEntry( int nTo, int nFrom ) = 0;
+	// Parses the surface property block pKeyValues ("maxspeedfactor", "jumpfactor", "isstairs",
+	// ...) into the entry nIndex
+	virtual void ParseEntry( int nIndex, const KeyValues3 *pKeyValues ) = 0;
 	// Named by what it does: parses the file m_FileName (a "Parse error on %s" message on
 	// failure) and records the change number of pController
 	virtual void LoadFromFile( IPhysSurfacePropertyController *pController ) = 0;
@@ -60,8 +60,8 @@ template < class T >
 abstract_class CSurfacePropReloadableDataTable : public CSurfacePropReloadableDataTableBase
 {
 public:
-	virtual void Unk_0() override;
-	virtual void Unk_1() override;
+	virtual void SetEntryCount( int nCount ) override;
+	virtual void CopyEntry( int nTo, int nFrom ) override;
 
 public:
 	// Named by what it holds.
