@@ -13,6 +13,7 @@
 #include "appframework/iappsystem.h"
 #include "soundsystem/isoundopsystem.h"
 #include "tier0/utlstringtoken.h"
+#include "mathlib/vector.h"
 
 
 //-----------------------------------------------------------------------------
@@ -60,7 +61,7 @@ enum FindAudioSourceFlags_t
 
 
 //-----------------------------------------------------------------------------
-// Guid of a voice started by ISoundSystem::StartSound (typesafe integer in the game, s&box DWARF)
+// Guid of a voice started by ISoundSystem::StartSound (typesafe integer in the game)
 //-----------------------------------------------------------------------------
 class SoundGuid_t
 {
@@ -69,6 +70,137 @@ public:
 	explicit SoundGuid_t( uint32 nValue ) : m_Value( nValue ) {}
 
 	uint32 m_Value;
+};
+
+
+//-----------------------------------------------------------------------------
+// Memory priority of the voice's mix buffers
+//-----------------------------------------------------------------------------
+enum VMIX_MEMTYPE : uint8
+{
+	VMIX_MEM_PRIORITY_NORMAL = 0,
+	VMIX_MEM_PRIORITY_HIGH = 10,
+};
+
+//-----------------------------------------------------------------------------
+// Layer a voice plays on; a layer picks the mix graph and is paused or stopped as a whole
+//-----------------------------------------------------------------------------
+enum sound_voice_layer_t : uint8
+{
+	VOICE_LAYER_GAME = 0,
+	VOICE_LAYER_UI,
+	VOICE_LAYER_TOOL,
+	VOICE_LAYER_ASYNC_LOAD,
+	VOICE_LAYER_VOIP,
+	NUM_VOICE_LAYERS,
+
+	VOICE_LAYER_NONE = 254,
+	VOICE_LAYER_ALL = 255,
+};
+
+//-----------------------------------------------------------------------------
+// Channel of the source a voice plays
+//-----------------------------------------------------------------------------
+enum vaudio_channel_index_t : uint8
+{
+	VAUDIO_CHANNEL_0 = 0,
+	VAUDIO_CHANNEL_1,
+	VAUDIO_CHANNEL_2,
+	VAUDIO_CHANNEL_3,
+
+	VAUDIO_CHANNELS_ALL = 255,
+};
+
+//-----------------------------------------------------------------------------
+// Owner of a voice, kept with the voice. Named by what the sound system does with it:
+// sound event voices count against the voice limit, a fade out turns any voice into a direct one.
+//-----------------------------------------------------------------------------
+enum StartSoundOwner_t : uint8
+{
+	START_SOUND_OWNER_DIRECT = 0,		// tool, preview or sound operator voices
+	START_SOUND_OWNER_MIX_GRAPH,		// the base mix graphs the sound system starts itself
+	START_SOUND_OWNER_SOUND_EVENT,		// voices of sound events
+};
+
+//-----------------------------------------------------------------------------
+// Parameters of ISoundSystem::StartSound (104 bytes)
+//-----------------------------------------------------------------------------
+struct StartSoundParams_t
+{
+	StartSoundParams_t() :
+		origin( 0.0f, 0.0f, 0.0f ),
+		pSfx( NULL ),
+		m_nSource( -1 ),
+		fvol( 1.0f ),
+		delay( 0.0f ),
+		m_nStartSample( 0 ),
+		m_flFadeTime( 0.0f ),
+		pitch( 100 ),
+		m_nTargetVoiceGUID( 0 ),
+		m_nSoundEventGUID( 0 ),
+		m_nSoundEventName( -1 ),
+		m_nTrackIndex( 0 ),
+		m_nMemType( VMIX_MEM_PRIORITY_NORMAL ),
+		m_nLayer( VOICE_LAYER_GAME ),
+		m_nChannelSelect( VAUDIO_CHANNELS_ALL ),
+		entchannel( 0 ),
+		m_nOwner( START_SOUND_OWNER_DIRECT ),
+		m_bForceToTrack( false ),
+		m_bFadeIn( false ),
+		m_bIsToolVoice( false ),
+		m_bShouldPause( false ),
+		m_bContainerFlag( false ),
+		m_bVoiceFlag3( false ),
+		m_bScaleActiveSpeakersOnly( false )
+	{
+		for ( int i = 0; i < 8; ++i )
+			m_flInitSpeakerVolumes[ i ] = 1.0f;
+	}
+
+	Vector origin;
+	CSfxTable *pSfx;
+	// Source index of the voice, -1 for none
+	int m_nSource;
+	float fvol;
+	// Seconds to wait before the voice starts
+	float delay;
+	int m_nStartSample;
+	float m_flFadeTime;
+	// Percent, 100 plays at the recorded pitch
+	int pitch;
+	// Guid to give the voice; 0 makes the sound system generate one
+	SoundGuid_t m_nQueuedGUID;
+	// Named by what it does: voice (mix graph) to play into; 0 picks the graph of m_nLayer
+	SoundGuid_t m_nTargetVoiceGUID;
+	// Named by what it does: sound event that owns the voice; the sound system finds the voices of
+	// an event by it
+	SoundEventGuid_t m_nSoundEventGUID;
+	// Named by what it does: symbol of the sound event name, shown in the voice list; -1 starts the
+	// voice spatialized at once
+	int m_nSoundEventName;
+	// Mix track of the voice
+	uint16 m_nTrackIndex;
+	VMIX_MEMTYPE m_nMemType;
+	sound_voice_layer_t m_nLayer;
+	vaudio_channel_index_t m_nChannelSelect;
+	// Entity channel, CHAN_* of soundsystem/soundflags.h
+	int8 entchannel;
+	StartSoundOwner_t m_nOwner;
+
+	bool m_bForceToTrack : 1;
+	bool m_bFadeIn : 1;
+	// Plays on VOICE_LAYER_TOOL whatever m_nLayer says
+	bool m_bIsToolVoice : 1;
+	bool m_bShouldPause : 1;
+	// Named by what sets it: the sound operator stack sets it when its container parameter is above zero
+	bool m_bContainerFlag : 1;
+	// Named by what it does: copied into bit 3 of the voice flags
+	bool m_bVoiceFlag3 : 1;
+	// Named by what it does: the spatialization gain goes only to speakers whose volume is not zero
+	bool m_bScaleActiveSpeakersOnly : 1;
+
+	// Starting volume of each speaker, 0 to 1
+	float m_flInitSpeakerVolumes[ 8 ];
 };
 
 // Reference-counted pointer the game returns by value (one pointer)
