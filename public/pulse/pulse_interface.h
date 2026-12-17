@@ -226,6 +226,15 @@ public:
 	virtual const CPulseValueFullType &GetVariableType( int nVariable ) const = 0;
 	// Appends the indexes of the cells of the schema class named pszClassName
 	virtual void GetCellsOfClass( const char *pszClassName, CUtlVector< int > *pCells ) const = 0;
+};
+
+//-----------------------------------------------------------------------------
+// The virtual table of CPulseGraphDef: the schema binding and the one method the class adds to
+// IPulseGraphDef. The interface itself is not a schema class.
+//-----------------------------------------------------------------------------
+abstract_class CPulseGraphDefVTable : public IPulseGraphDef
+{
+public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
 	// The method entry cell (CPulseCell_Inflow_Method) of the name, null if there is none
 	virtual const CPulseCell_Base *FindMethodCell( const PulseSymbol_t &name ) const = 0;

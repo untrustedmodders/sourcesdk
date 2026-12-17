@@ -56,7 +56,7 @@ public:
 	// Named by what it does: copies the value of the named variable (IPulseGraphDef::FindVariable)
 	// into pValue; false when the graph has no such variable
 	virtual bool GetVariableValue( const char *pszVariable, KeyValues3 *pValue ) = 0;
-	// Named by what it does: runs the method entry cell of the name (IPulseGraphDef::FindMethodCell)
+	// Named by what it does: runs the method entry cell of the name (CPulseGraphDef::FindMethodCell)
 	// in a new cursor, as CallGraphHook does
 	virtual bool CallMethod( const char *pszMethod, const void *pArgs ) = 0;
 	// Named by what it does: the graph instance of the entity the handle value refers to (the
