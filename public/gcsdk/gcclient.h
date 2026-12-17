@@ -146,4 +146,104 @@ protected:
 #define GC_REG_CLIENT_JOB( JobClass, Msg )	\
 	GC_REG_JOB( GCSDK::CGCClient, JobClass, #JobClass, Msg, GCSDK::k_eGCMsgContext_All )
 
+#include "gcclientjob.h"
+
+namespace GCSDK
+{
+
+//-----------------------------------------------------------------------------
+// Purpose: Used to send protobuf messages to the GC. CGCClient builds one on the
+//			stack for every protobuf message it sends. 16 bytes.
+//-----------------------------------------------------------------------------
+class CProtoBufGCClientSendHandler : public CProtoBufMsgBase::IProtoBufSendHandler
+{
+public:
+	CProtoBufGCClientSendHandler( CGCClient *pGCClient ) : m_pClient( pGCClient ) {}
+
+	// Tallies the message and sends it with BSendMessage( eMsg | k_EMsgProtoBufFlag, ... )
+	virtual bool BAsyncSend( MsgType_t eMsg, const uint8 *pubMsgBytes, uint32 cubSize ) override;
+
+private:
+	CGCClient *m_pClient;
+};
+
+//-----------------------------------------------------------------------------
+// The shared object cache jobs of the GC client, one per ESOMsg. None of them
+// has data of its own: each is allocated with the size of CGCClientJob.
+//-----------------------------------------------------------------------------
+
+// k_ESOMsg_Create (CMsgSOSingleObject): creates the object in the owner's cache
+class CGCSOCreateJob : public CGCClientJob
+{
+public:
+	CGCSOCreateJob( CGCClient *pClient ) : CGCClientJob( pClient ) {}
+
+	using CGCClientJob::BYieldingRunGCJob;
+	virtual bool BYieldingRunGCJob( IMsgNetPacket *pNetPacket ) override;
+};
+
+// k_ESOMsg_Destroy (CMsgSOSingleObject): destroys the object in the owner's cache
+class CGCSODestroyJob : public CGCClientJob
+{
+public:
+	CGCSODestroyJob( CGCClient *pClient ) : CGCClientJob( pClient ) {}
+
+	using CGCClientJob::BYieldingRunGCJob;
+	virtual bool BYieldingRunGCJob( IMsgNetPacket *pNetPacket ) override;
+};
+
+// k_ESOMsg_Update (CMsgSOSingleObject): updates the object in the owner's cache
+class CGCSOUpdateJob : public CGCClientJob
+{
+public:
+	CGCSOUpdateJob( CGCClient *pClient ) : CGCClientJob( pClient ) {}
+
+	using CGCClientJob::BYieldingRunGCJob;
+	virtual bool BYieldingRunGCJob( IMsgNetPacket *pNetPacket ) override;
+};
+
+// k_ESOMsg_UpdateMultiple (CMsgSOMultipleObjects): updates several objects of the owner's cache
+class CGCSOUpdateMultipleJob : public CGCClientJob
+{
+public:
+	CGCSOUpdateMultipleJob( CGCClient *pClient ) : CGCClientJob( pClient ) {}
+
+	using CGCClientJob::BYieldingRunGCJob;
+	virtual bool BYieldingRunGCJob( IMsgNetPacket *pNetPacket ) override;
+};
+
+// k_ESOMsg_CacheSubscribed (CMsgSOCacheSubscribed): fills the owner's cache
+class CGCSOCacheSubscribedJob : public CGCClientJob
+{
+public:
+	CGCSOCacheSubscribedJob( CGCClient *pClient ) : CGCClientJob( pClient ) {}
+
+	using CGCClientJob::BYieldingRunGCJob;
+	virtual bool BYieldingRunGCJob( IMsgNetPacket *pNetPacket ) override;
+};
+
+// k_ESOMsg_CacheUnsubscribed (CMsgSOCacheUnsubscribed): notifies the listeners that the owner's
+// cache was unsubscribed
+class CGCSOCacheUnsubscribedJob : public CGCClientJob
+{
+public:
+	CGCSOCacheUnsubscribedJob( CGCClient *pClient ) : CGCClientJob( pClient ) {}
+
+	using CGCClientJob::BYieldingRunGCJob;
+	virtual bool BYieldingRunGCJob( IMsgNetPacket *pNetPacket ) override;
+};
+
+// k_ESOMsg_CacheSubscriptionCheck (CMsgSOCacheSubscriptionCheck): asks the GC for a refresh when the
+// owner's cache is missing or out of date
+class CGCSOCacheSubscriptionCheck : public CGCClientJob
+{
+public:
+	CGCSOCacheSubscriptionCheck( CGCClient *pClient ) : CGCClientJob( pClient ) {}
+
+	using CGCClientJob::BYieldingRunGCJob;
+	virtual bool BYieldingRunGCJob( IMsgNetPacket *pNetPacket ) override;
+};
+
+} // namespace GCSDK
+
 #endif // GCCLIENT_H

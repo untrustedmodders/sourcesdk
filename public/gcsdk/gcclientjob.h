@@ -159,4 +159,19 @@ public:
 
 } // namespace GCSDK
 
+//-----------------------------------------------------------------------------
+// k_EMsgGCDev_NewItemRequestResponse: logs whether the GC generated the item a
+// developer asked for ("Received new item acknowledgement: %s" / "Failed to
+// generate new item: %s"). No data of its own: allocated with the size of
+// CGCClientJob.
+//-----------------------------------------------------------------------------
+class CGCDev_NewItemRequestResponse : public GCSDK::CGCClientJob
+{
+public:
+	CGCDev_NewItemRequestResponse( GCSDK::CGCClient *pGCClient ) : GCSDK::CGCClientJob( pGCClient ) {}
+
+	using GCSDK::CGCClientJob::BYieldingRunGCJob;
+	virtual bool BYieldingRunGCJob( GCSDK::IMsgNetPacket *pNetPacket ) override;
+};
+
 #endif // GCCLIENTJOB_H

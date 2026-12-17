@@ -8,6 +8,8 @@
 #include "tier0/utlstringtoken.h"
 #include "schemasystem/schematypes.h"
 #include "networksystem/networkvar_vtable.h"
+#include "econ/econ_item_interface.h"
+#include "string_t.h"
 
 class CBaseEntity;
 class CNetworkSerializerClassInfo;
@@ -33,7 +35,8 @@ abstract_class CAttributeManagerVTable
 public:
 	// The network variable wrapper of an embedded manager forwards the first and the last to
 	// the owning entity
-	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED()
 
 	virtual ~CAttributeManagerVTable() = 0;
 
@@ -46,6 +49,31 @@ public:
 template < class TBase = CAttributeManagerVTable >
 abstract_class CAttributeContainerVTable : public TBase
 {
+};
+
+//-----------------------------------------------------------------------------
+// The iterator CAttributeContainer::ApplyAttributeFloat runs over the attributes of its item
+// (a local object, 40 bytes): every float or integer attribute whose cached class equals the
+// hook name is applied to m_flValue by the attribute's description format (multiply, add,
+// bitwise or, replace), and the outer entity is added once to the item list. String and vector
+// attributes are skipped.
+//-----------------------------------------------------------------------------
+class CEconItemAttributeIterator_ApplyAttributeFloat : public IEconItemAttributeIterator
+{
+public:
+	virtual ~CEconItemAttributeIterator_ApplyAttributeFloat();
+
+	virtual bool OnIterateAttributeValue( const CEconItemAttributeDefinition *pAttrDef, attrib_value_t value ) override;
+	virtual bool OnIterateAttributeValue( const CEconItemAttributeDefinition *pAttrDef, float value ) override;
+	virtual bool OnIterateAttributeValue( const CEconItemAttributeDefinition *pAttrDef, const CAttribute_String &value ) override { return true; }
+	virtual bool OnIterateAttributeValue( const CEconItemAttributeDefinition *pAttrDef, const Vector &value ) override { return true; }
+
+public:
+	// The entity that owns the item, resolved from the container's outer handle
+	CBaseEntity *m_pOuter;
+	float m_flValue;
+	string_t m_iszAttribHook;
+	CUtlVector< CBaseEntity * > *m_pItemList;
 };
 
 #endif // ATTRIBUTE_MANAGER_H

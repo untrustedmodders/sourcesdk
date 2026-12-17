@@ -1208,11 +1208,11 @@ public:
 
 	virtual bool ShouldDisplayQuantity( const IEconItemInterface *pTool ) const = 0;
 
-	virtual bool RequiresToolEscrowPeriod() = 0;
+	virtual bool RequiresToolEscrowPeriod() const = 0;
 
-	virtual bool IsValid() = 0;
+	virtual bool IsValid() const = 0;
 
-	virtual IEconConsumable *CreateEconConsumable() = 0;
+	virtual IEconConsumable *CreateEconConsumable() const = 0;
 
 private:
 	const char *m_pszTypeName;
@@ -1220,6 +1220,164 @@ private:
 	const char *m_pszUsageRestriction;
 	item_capabilities_t m_unCapabilities;
 	CUtlVector< int > m_vecBonusItemDef;
+};
+
+//-----------------------------------------------------------------------------
+// The tools CEconItemSchema::CreateEconToolImpl makes from the "tool" block of an item
+// definition, chosen by its "type" string. Every tool but the gift has no data of its own: it
+// is allocated with the size of IEconTool (64 bytes) and differs only by its table. A type that
+// expects no usage block returns no tool when the definition has a usage restriction or a
+// usage block.
+//-----------------------------------------------------------------------------
+
+// Any type the schema does not know, or a tool without a type
+class CEconTool_Default : public IEconTool
+{
+public:
+	virtual ~CEconTool_Default();
+};
+
+// "casket"
+class CEconTool_Casket : public IEconTool
+{
+public:
+	virtual ~CEconTool_Casket();
+
+	// False without a subject; otherwise whether the subject item may be stored in the casket
+	virtual bool CanApplyTo( const IEconItemInterface *pTool, const IEconItemInterface *pToolSubject ) const override;
+};
+
+// "decoder_ring" and "supply_crate"; keeps the usage restriction
+class CEconTool_CrateKey : public IEconTool
+{
+public:
+	virtual ~CEconTool_CrateKey();
+};
+
+// "desc"
+class CEconTool_DescTag : public IEconTool
+{
+public:
+	virtual ~CEconTool_DescTag();
+};
+
+// "fantoken"
+class CEconTool_FanToken : public IEconTool
+{
+public:
+	virtual ~CEconTool_FanToken();
+};
+
+// "gift": the bonus item definitions of the usage block, and two keys of its own
+class CEconTool_Gift : public IEconTool
+{
+public:
+	virtual ~CEconTool_Gift();
+
+	// True when m_nMaxRecipients is above zero
+	virtual bool IsValid() const override;
+
+public:
+	// "max_recipients" of the usage block; 0 without one
+	int m_nMaxRecipients;
+
+	// "target_rule" of the usage block: 0 "only_others" (also when the key is missing),
+	// 2 "only_other_players", 3 "only_other_spectators"; 1 when the definition has no usage block
+	int m_nTargetRule;
+};
+
+// "keychain"
+class CEconTool_Keychain : public IEconTool
+{
+public:
+	virtual ~CEconTool_Keychain();
+
+	// True when the subject's item definition has at least one keychain slot
+	virtual bool CanApplyTo( const IEconItemInterface *pTool, const IEconItemInterface *pToolSubject ) const override;
+};
+
+// "keychain_tool_charges"
+class CEconTool_KeychainToolCharges : public IEconTool
+{
+public:
+	virtual ~CEconTool_KeychainToolCharges();
+};
+
+// "name"
+class CEconTool_NameTag : public IEconTool
+{
+public:
+	virtual ~CEconTool_NameTag();
+};
+
+// "patch"
+class CEconTool_Patch : public IEconTool
+{
+public:
+	virtual ~CEconTool_Patch();
+
+	// True when the subject's item definition has at least one sticker slot
+	virtual bool CanApplyTo( const IEconItemInterface *pTool, const IEconItemInterface *pToolSubject ) const override;
+};
+
+// "recipe"
+class CEconTool_Recipe : public IEconTool
+{
+public:
+	virtual ~CEconTool_Recipe();
+};
+
+// "season_pass": built with the bonus item definitions of its usage block; no usage restriction
+// and no capabilities are allowed
+class CEconTool_SeasonPass : public IEconTool
+{
+public:
+	virtual ~CEconTool_SeasonPass();
+};
+
+// "seasontiers"
+class CEconTool_SeasonTiers : public IEconTool
+{
+public:
+	virtual ~CEconTool_SeasonTiers();
+};
+
+// "spray"
+class CEconTool_Spray : public IEconTool
+{
+public:
+	virtual ~CEconTool_Spray();
+};
+
+// "stattrak_swap"
+class CEconTool_StatTrakSwap : public IEconTool
+{
+public:
+	virtual ~CEconTool_StatTrakSwap();
+};
+
+// "sticker"
+class CEconTool_Sticker : public IEconTool
+{
+public:
+	virtual ~CEconTool_Sticker();
+
+	// True when the subject's item definition has at least one sticker slot
+	virtual bool CanApplyTo( const IEconItemInterface *pTool, const IEconItemInterface *pToolSubject ) const override;
+};
+
+// "xpgrant"
+class CEconTool_XpGrant : public IEconTool
+{
+public:
+	virtual ~CEconTool_XpGrant();
+};
+
+// "xp_shop_ticket": built like the season pass
+class CEconTool_XpShopTicket : public CEconTool_SeasonPass
+{
+public:
+	virtual ~CEconTool_XpShopTicket();
 };
 
 enum EItemType

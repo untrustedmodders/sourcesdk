@@ -13,15 +13,18 @@
 #include <tier0/utlmap.h>
 
 #include <gcsdk_gcmessages.pb.h>
+#include <base_gcmessages.pb.h>
+#include <econ_gcmessages.pb.h>
+#include <cstrike15_gcmessages.pb.h>
 
 #include "igamesystem.h"
 #include "gcsdk/gcclient.h"
+#include "gcsdk/gcclientjob.h"
 #include "gcsdk/gcclient_sharedobjectcache.h"
 
 //-----------------------------------------------------------------------------
 // The game system that owns the GC client of a game module. Shared by the
 // server (CCSGCServerSystem) and the client (CCSGCClientSystem in client.dll).
-// Names follow CS:GO game/shared/gc_clientsystem.h where it has them.
 //-----------------------------------------------------------------------------
 class CGCClientSystem : public CAutoGameSystem
 {
@@ -39,8 +42,7 @@ public:
 	// Forwards to GameFrameBoundary
 	GS_EVENT( OutOfGameFrameBoundary );
 
-	// Runs the GC client main loop (1 ms budget) while m_bInittedGC is set. CS:GO names this
-	// Update( float frametime ) on the client and GCThink() on the server.
+	// Runs the GC client main loop (1 ms budget) while m_bInittedGC is set
 	virtual void Update( float flFrameTime );
 
 	// Named by what it does: returns m_GCClient's GC connection status
@@ -81,7 +83,7 @@ protected:
 	CMsgClientWelcome_Location m_location;
 
 	// Named by what it holds: a map from heap-allocated key strings (freed by the destructor) to
-	// strings. Not in CS:GO; nothing in server.dll or libserver.so adds to it.
+	// strings. Nothing in server.dll or libserver.so adds to it.
 	CUtlMap< char *, CUtlString, int > m_mapKeyedStrings;
 
 private:
@@ -155,6 +157,58 @@ protected:
 	// Incremented by the GC welcome handler ("GC Connection established for server version %d,
 	// instance idx %d"); CSource2Server::UpdateGCInformation resends the server info when it changes
 	uint32 m_nGCConnectionInstanceIdx;
+};
+
+//-----------------------------------------------------------------------------
+// The GC message jobs of the game's GC client system. None of them has data of
+// its own: each is allocated with the size of GCSDK::CGCClientJob.
+//-----------------------------------------------------------------------------
+
+// k_EMsgGCServerWelcome: hands the welcome to the GC client system ("GC Connection established
+// for server version %d, instance idx %d")
+class CGCClientJobServerWelcome : public GCSDK::CGCClientProtoJob< CMsgClientWelcome >
+{
+public:
+	CGCClientJobServerWelcome( GCSDK::CGCClient *pGCClient ) : GCSDK::CGCClientProtoJob< CMsgClientWelcome >( pGCClient ) {}
+
+	virtual bool BYieldingRunGCJobWithMsg( GCSDK::CProtoBufMsg< CMsgClientWelcome > &msg ) override;
+};
+
+// The GC reports a newer server version: returns true and does nothing else
+class CGCClientJobServerUpdateVersion : public GCSDK::CGCClientProtoJob< CMsgGCServerVersionUpdated >
+{
+public:
+	CGCClientJobServerUpdateVersion( GCSDK::CGCClient *pGCClient ) : GCSDK::CGCClientProtoJob< CMsgGCServerVersionUpdated >( pGCClient ) {}
+
+	virtual bool BYieldingRunGCJobWithMsg( GCSDK::CProtoBufMsg< CMsgGCServerVersionUpdated > &msg ) override;
+};
+
+// The GC forwards a player's acknowledgement of new items (CMsgItemAcknowledged); handled by
+// walking the players of the server
+class CGCItemAcknowledged : public GCSDK::CGCClientProtoJob< CMsgItemAcknowledged >
+{
+public:
+	CGCItemAcknowledged( GCSDK::CGCClient *pGCClient ) : GCSDK::CGCClientProtoJob< CMsgItemAcknowledged >( pGCClient ) {}
+
+	virtual bool BYieldingRunGCJobWithMsg( GCSDK::CProtoBufMsg< CMsgItemAcknowledged > &msg ) override;
+};
+
+// k_EMsgGCGiftedItems: returns true and does nothing else
+class ClientJob_EMsgGCGiftedItems : public GCSDK::CGCClientProtoJob< CMsgGCGiftedItems >
+{
+public:
+	ClientJob_EMsgGCGiftedItems( GCSDK::CGCClient *pGCClient ) : GCSDK::CGCClientProtoJob< CMsgGCGiftedItems >( pGCClient ) {}
+
+	virtual bool BYieldingRunGCJobWithMsg( GCSDK::CProtoBufMsg< CMsgGCGiftedItems > &msg ) override;
+};
+
+// k_EMsgGCCStrike15_v2_GC2ServerReservationUpdate: returns true and does nothing else
+class ClientJob_EMsgGCCStrike15_v2_GC2ServerReservationUpdate : public GCSDK::CGCClientProtoJob< CMsgGCCStrike15_v2_GC2ServerReservationUpdate >
+{
+public:
+	ClientJob_EMsgGCCStrike15_v2_GC2ServerReservationUpdate( GCSDK::CGCClient *pGCClient ) : GCSDK::CGCClientProtoJob< CMsgGCCStrike15_v2_GC2ServerReservationUpdate >( pGCClient ) {}
+
+	virtual bool BYieldingRunGCJobWithMsg( GCSDK::CProtoBufMsg< CMsgGCCStrike15_v2_GC2ServerReservationUpdate > &msg ) override;
 };
 
 #endif // GC_CLIENTSYSTEM_H

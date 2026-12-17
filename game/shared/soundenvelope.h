@@ -13,13 +13,19 @@
 
 #include "igamesystem.h"
 #include "playerslot.h"
+#include "ehandle.h"
+#include "recipientfilter.h"
+#include "entity2/entityindex.h"
+#include "mathlib/vectorws.h"
+#include "schemasystem/schematypes.h"
 
 #include <tier0/utlvector.h>
 #include <tier0/utlpriorityqueue.h>
 #include <tier0/utlsymbollarge.h>
+#include <soundsystem/isoundopsystem.h>
 
 class CSoundPatch;
-class CEntityIndex;
+class CBaseEntity;
 class IRecipientFilter;
 class Vector;
 
@@ -42,6 +48,50 @@ struct envelopeDescription_t
 	envelopePoint_t *pPoints;
 	int nNumPoints;
 };
+
+#include "schemacompiler/schemaon.h"
+
+// A value moving towards m_target at m_rate per second (16 bytes)
+schema class CSoundEnvelope
+{
+public:
+	TYPEMETA( MGetKV3ClassDefaults );
+
+	float32 m_current;
+	float32 m_target;
+	float32 m_rate;
+	bool m_forceupdate;
+};
+
+//-----------------------------------------------------------------------------
+// A looping sound of the envelope controller (176 bytes on both platforms,
+// allocated by CSoundEnvelopeController::SoundCreate).
+//-----------------------------------------------------------------------------
+schema class CSoundPatch
+{
+public:
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
+
+public:
+	CSoundEnvelope m_pitch;
+	CSoundEnvelope m_volume;
+	// What starting the sound event returned: the guid and stack hash of the playing event (stack hash
+	// -1 until it plays); stopping the patch stops this event
+	noschema StartSoundEventInfo_t m_guid;
+	float32 m_shutdownTime;
+	float32 m_flLastTime;
+	CUtlSymbolLarge m_iszSoundScriptName;
+	CHandle< CBaseEntity > m_hEnt;
+	CEntityIndex m_soundEntityIndex; META( MNotSaved );
+	VectorWS m_soundOrigin; META( MNotSaved );
+	int32 m_isPlaying;
+	CCopyRecipientFilter m_Filter;
+	float32 m_flCloseCaptionDuration;
+	bool m_bUpdatedSoundOrigin;
+	CUtlSymbolLarge m_iszClassName;
+};
+
+#include "schemacompiler/schemaoff.h"
 
 //-----------------------------------------------------------------------------
 // No virtual destructor. There are no SoundCreate overloads that take a channel and an

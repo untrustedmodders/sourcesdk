@@ -52,7 +52,8 @@ struct stickerMaterialReference_t
 class CEconItemAttribute
 {
 public:
-	DECLARE_EMBEDDED_NETWORKVAR_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR()
 
 	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo() = 0;
 
@@ -67,8 +68,8 @@ public:
 };
 
 //-----------------------------------------------------------------------------
-// Purpose: The attributes of one item. Embedded in CEconItemView, whose NetworkVar_ wrappers
-//			override the three notifications; the bodies of this class itself are empty.
+// Purpose: The attributes of one item. Embedded in CEconItemView through CNetworkVarEmbedded();
+//			the notifications of this class itself are empty.
 //-----------------------------------------------------------------------------
 class CAttributeList
 {
@@ -79,9 +80,7 @@ public:
 	// be embedded by value.
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
 
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data ) {}
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data ) {}
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo ) {}
+	DECLARE_EMBEDDED_NETWORKVAR()
 
 	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo();
 
@@ -102,9 +101,7 @@ class CEconItemView : public IEconItemInterface
 	DECLARE_CLASS_NOBASE( CEconItemView );
 
 public:
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data ) = 0;
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data ) = 0;
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo ) = 0;
+	DECLARE_EMBEDDED_NETWORKVAR()
 
 public:
 	uint32 GetInventoryPosition() const { return m_iInventoryPosition; }
@@ -137,10 +134,8 @@ public:
 
 	bool m_bInitialized;
 
-	// Each is a NetworkVar_ wrapper derived from CAttributeList with nothing but the three
-	// notifications overridden.
-	CAttributeList m_AttributeList;
-	CAttributeList m_NetworkedDynamicAttributes;
+	CNetworkVarEmbedded( CAttributeList, m_AttributeList );
+	CNetworkVarEmbedded( CAttributeList, m_NetworkedDynamicAttributes );
 
 	char m_szCustomName[ MAX_ITEM_CUSTOM_NAME_DATABASE_SIZE ];
 	char m_szCustomNameOverride[ MAX_ITEM_CUSTOM_NAME_DATABASE_SIZE ];

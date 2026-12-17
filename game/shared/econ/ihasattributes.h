@@ -28,6 +28,7 @@ abstract_class IHasAttributes
 {
 public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+
 	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo() = 0;
 	// m_AttributeManager of the entity
 	virtual CAttributeManager *GetAttributeManager() = 0;
