@@ -144,6 +144,14 @@ public:
 		return nullptr;
 	}
 
+	// The game system of the factory with the name; null when there is no such factory. T is the class of
+	// the system, U the type of the module's pointer to it when that is an interface of T (the type the
+	// game's factory is instantiated with). A static system is the object the factory holds. A reallocating
+	// one is read through the module's pointer, so it is null while the system is not created and always
+	// null for a factory that has no such pointer.
+	template < class T, class U = T >
+	static T *GetGameSystem( const char *pName );
+
 	// AMNOTE: This needs to be provided by a thirdparty application,
 	// and is required if you want to register your own gamesystem
 	static CBaseGameSystemFactory **sm_pFirst;
@@ -200,6 +208,11 @@ public:
 
 	bool IsReallocating() const override { return false; }
 	IGameSystem *GetStaticGameSystem() override { return m_pActualGlobal; }
+
+	// The system object itself; GetStaticGameSystem returns its IGameSystem part
+	T *GetActualGlobal() const { return m_pActualGlobal; }
+	// What the module's pointer to the system holds; null when the factory has no such pointer
+	U *GetGlobalPtr() const { return m_ppGlobalPointer ? *m_ppGlobalPointer : nullptr; }
 
 private:
 	T *m_pActualGlobal;
@@ -259,9 +272,33 @@ public:
 	bool IsReallocating() const override { return true; }
 	IGameSystem *GetStaticGameSystem() override { return nullptr; }
 
+	// What the module's pointer to the system holds: null while the system is not created and when the
+	// factory has no such pointer
+	U *GetGlobalPtr() const { return m_ppGlobalPointer ? *m_ppGlobalPointer : nullptr; }
+
 private:
 	U **m_ppGlobalPointer;
 };
+
+template < class T, class U >
+inline T *CBaseGameSystemFactory::GetGameSystem( const char *pName )
+{
+	// A factory keeps plain pointers whatever its system class is. They are read through the factories of a
+	// class that can always be created, so T may be a class that is only declared or that is abstract here.
+	using StaticFactory_t = CGameSystemStaticFactory< CDontUseThisGameSystem >;
+	using ReallocatingFactory_t = CGameSystemReallocatingFactory< CDontUseThisGameSystem >;
+
+	CBaseGameSystemFactory *pFactory = GetFactoryByName( pName );
+	if ( !pFactory )
+	{
+		return nullptr;
+	}
+	if ( pFactory->IsReallocating() )
+	{
+		return static_cast< T * >( reinterpret_cast< U * >( static_cast< ReallocatingFactory_t * >( pFactory )->GetGlobalPtr() ) );
+	}
+	return reinterpret_cast< T * >( static_cast< StaticFactory_t * >( pFactory )->GetActualGlobal() );
+}
 
 //-----------------------------------------------------------------------------
 // Keeps a global pointer of interface type I up to date for a game system base
