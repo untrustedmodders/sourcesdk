@@ -33,7 +33,7 @@ public:
 	SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() override;
 	void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
 	void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
-	const char *GetKV3TransferClassName() const override;
+	const char *GetClassName() const override;
 
 	// Precaches both models
 	void Precache( const CEntityPrecacheContext *pContext ) override;

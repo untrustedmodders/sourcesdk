@@ -15,6 +15,10 @@
 #include "entitytypes.h"
 #include "tier0/utllinkedlist.h"
 #include "schemasystem/schematypes.h"
+#include "networksystem/networkvar_vtable.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CBaseAnimGraph;
 class CKV3TransferLoadContext;
@@ -31,13 +35,8 @@ abstract_class PhysicsRagdollPose_tVTable
 {
 public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	virtual const char *GetClassName() const = 0;
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data ) = 0;
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data ) = 0;
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo ) = 0;
-	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( PhysicsRagdollPose_tVTable );
+	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED()
 };
 
 //-----------------------------------------------------------------------------
@@ -77,5 +76,7 @@ public:
 	int m_iSimulatedRagdollCount;
 	int m_iRagdollCount;
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // RAGDOLL_SHARED_H

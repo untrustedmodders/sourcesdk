@@ -15,6 +15,7 @@
 #include <tier0/utlvector.h>
 #include <schemasystem/schematypes.h>
 #include "particles/iparticlesystemmgr.h"
+#include "kv3lib/kv3transfer_constants.h"
 
 #include "schemacompiler/schemaon.h"
 
@@ -98,10 +99,8 @@ public:
 
 	virtual ~IParticleSystemDefinition() {}
 
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	// Returns "CParticleSystemDefinition"
-	virtual const char *GetKV3TransferClassName() const = 0;
+	// GetClassName: returns "CParticleSystemDefinition"
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( IParticleSystemDefinition );
 };
 
 #include "schemacompiler/schemaoff.h"

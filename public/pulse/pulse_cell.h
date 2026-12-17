@@ -14,6 +14,9 @@
 #include "tier0/platform.h"
 #include "schemasystem/schematypes.h"
 #include "pulse/pulsesymbol.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CBufferString;
 class CEntityHandle;
@@ -46,9 +49,7 @@ abstract_class CPulseCell_BaseVTable
 {
 public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	virtual const char *GetClassName() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CPulseCell_BaseVTable );
 	// Named by what it does: writes a description of the cell into sOut, the schema class name by default
 	virtual void GetDebugName( void *pUnused, CBufferString &sOut ) const = 0;
 	// Named by what it does: whether pClass is the schema class of the cell or one of its bases
@@ -159,5 +160,7 @@ public:
 	// The bInherit of that tag (true for the queue)
 	virtual bool ShouldTagBeInherited() const = 0;
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // PULSE_CELL_H

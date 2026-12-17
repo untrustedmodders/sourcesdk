@@ -5,6 +5,9 @@
 
 #include "tier0/platform.h"
 #include "schemasystem/schematypes.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CKV3TransferLoadContext;
 class CKV3TransferSaveContext;
@@ -22,10 +25,7 @@ abstract_class CTakeDamageInfoVTable
 public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
 
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	// "CTakeDamageInfo"
-	virtual const char *GetKV3TransferClassName() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CTakeDamageInfoVTable );
 
 	// The script description of the class, built on the first call
 	virtual ScriptClassDesc_t *GetScriptDesc() = 0;
@@ -36,5 +36,7 @@ public:
 	// identified: the pointer return here describes the slot, not the calling convention.
 	virtual CTakeDamageInfoVTable *Clone() const = 0;
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // TAKEDAMAGEINFO_H

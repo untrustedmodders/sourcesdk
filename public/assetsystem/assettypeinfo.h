@@ -16,6 +16,7 @@
 #include "tier0/bufferstring.h"
 #include "tier1/utlvector.h"
 #include "schemasystem/schematypes.h"
+#include "kv3lib/kv3transfer_constants.h"
 
 #include "schemacompiler/schemaon.h"
 
@@ -46,10 +47,8 @@ public:
 	TYPEMETA( MGetKV3ClassDefaults );
 
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext );
-	// Name of the most derived class
-	virtual const char *GetKV3TransferClassName() const;
+	// GetClassName: name of the most derived class
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CSimpleAssetTypeInfo );
 
 	virtual ~CSimpleAssetTypeInfo();
 

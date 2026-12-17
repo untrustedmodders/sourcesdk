@@ -29,7 +29,8 @@ abstract_class CRetakeGameRulesVTable : public CGameEventListener
 {
 public:
 	virtual ~CRetakeGameRulesVTable() = 0;
-	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED()
 };
 
 #endif // CSTRIKE15_CS_RETAKEGAMERULES_H

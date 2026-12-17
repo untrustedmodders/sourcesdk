@@ -14,6 +14,9 @@
 #include "tier0/platform.h"
 #include "tier0/globalsymbol.h"
 #include "schemasystem/schematypes.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CBaseEntity;
 class CBaseAnimGraph;
@@ -44,9 +47,7 @@ abstract_class CChoreoComponentVTable
 {
 public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	virtual const char *GetClassName() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CChoreoComponentVTable );
 	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo() = 0;
 	// Stores the owner in m_hOwner and the chained network variables ("Choreo Component created
 	// without a valid CBaseModelEntity." otherwise); the change callback of the owner's
@@ -111,5 +112,7 @@ public:
 	// handler asks it with bRestart true
 	virtual bool EnterSceneSequence( CBaseAnimGraph *pOwner, CChoreoScene *pScene, CChoreoEvent *pEvent, bool bRestart ) = 0;
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // CHOREOCOMPONENT_H

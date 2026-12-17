@@ -12,6 +12,9 @@
 
 #include "tier0/platform.h"
 #include "schemasystem/schematypes.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CKV3TransferLoadContext;
 class CKV3TransferSaveContext;
@@ -28,10 +31,10 @@ abstract_class DebugSnapshotBaseStructuredData_tVTable
 {
 public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	virtual const char *GetClassName() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( DebugSnapshotBaseStructuredData_tVTable );
 	virtual ~DebugSnapshotBaseStructuredData_tVTable() = 0;
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // DEBUGSNAPSHOT_H

@@ -28,6 +28,9 @@
 #include "particles/iparticlesystemmgr.h"
 #include "animlib/graph/animgraph_valuetypes.h"
 #include "animlib/animlib_types.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CKV3TransferLoadContext;
 class CKV3TransferSaveContext;
@@ -38,10 +41,8 @@ public:
 	// Declared without bodies: the game implements them, and a definition may hold an event by value.
 	// Every event overrides GetDebugText, which is pure here
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext );
-	// Name of the most derived event class
-	virtual const char *GetKV3TransferClassName() const;
+	// GetClassName: name of the most derived event class
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CNmEvent );
 
 	virtual ~CNmEvent() {}
 
@@ -244,4 +245,7 @@ public:
 	float m_flProbeMaxDist;
 	NmContactAudioInfo_t m_audioInfo;
 };
+
+#include "schemacompiler/schemaoff.h"
+
 #endif // ANIMEVENTS_H

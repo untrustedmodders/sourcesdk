@@ -5,6 +5,10 @@
 
 #include "tier0/platform.h"
 #include "schemasystem/schematypes.h"
+#include "networksystem/networkvar_vtable.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CGlobalSymbol;
 class CKV3TransferLoadContext;
@@ -27,16 +31,13 @@ public:
 	virtual void *CastToType( const CGlobalSymbol &typeName ) = 0;
 
 	// The network variable wrapper of CEnvWind forwards the first and the last to the entity
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data ) = 0;
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data ) = 0;
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo ) = 0;
+	DECLARE_EMBEDDED_NETWORKVAR()
 
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	// "CEnvWindShared"
-	virtual const char *GetKV3TransferClassName() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CEnvWindSharedVTable );
 
 	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo() const = 0;
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // ENV_WIND_SHARED_H

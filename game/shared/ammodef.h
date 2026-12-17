@@ -17,6 +17,7 @@
 #include "mathlib/range.h"
 #include "schemasystem/schematypes.h"
 #include "resourcesystem/ivdataresourcelistener.h"
+#include "kv3lib/kv3transfer_constants.h"
 
 #include "schemacompiler/schemaon.h"
 
@@ -42,11 +43,7 @@ public:
 	TYPEMETA( MGetKV3ClassDefaults; MHasKV3TransferPolymorphicClassname );
 
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext );
-
-	// "AmmoTypeInfo_t" here
-	virtual const char *GetKV3TransferClassName() const;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( AmmoTypeInfo_t );
 
 public:
 	// The name of the ammo type (BULLET_PLAYER_9MM, AMMO_TYPE_FLASHBANG, ...); Index and
@@ -74,7 +71,7 @@ public:
 	void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
 
 	// "GameAmmoTypeInfo_t" here
-	const char *GetKV3TransferClassName() const override;
+	const char *GetClassName() const override;
 
 public:
 	int32 m_nBuySize;

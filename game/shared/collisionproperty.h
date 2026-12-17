@@ -6,6 +6,9 @@
 #include "tier0/platform.h"
 #include "schemasystem/schematypes.h"
 #include "networksystem/networkvar_vtable.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CKV3TransferLoadContext;
 class CKV3TransferSaveContext;
@@ -27,12 +30,12 @@ abstract_class CCollisionPropertyVTable
 {
 public:
 	// The "CCollisionProperty" serializer registered with the network serializer class dictionary
-	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED()
 
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	// "CCollisionProperty"
-	virtual const char *GetKV3TransferClassName() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CCollisionPropertyVTable );
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // COLLISIONPROPERTY_H

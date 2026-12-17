@@ -27,7 +27,8 @@ struct NetworkStateChangedRemove_t;
 abstract_class SellbackPurchaseEntry_tVTable
 {
 public:
-	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED()
 };
 
 //-----------------------------------------------------------------------------
@@ -37,7 +38,8 @@ public:
 abstract_class ServerAuthoritativeWeaponSlot_tVTable
 {
 public:
-	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED()
 };
 
 //-----------------------------------------------------------------------------
@@ -47,7 +49,8 @@ public:
 abstract_class WeaponPurchaseCount_tVTable
 {
 public:
-	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED()
 };
 
 //-----------------------------------------------------------------------------
@@ -57,7 +60,8 @@ public:
 abstract_class WeaponPurchaseTracker_tVTable
 {
 public:
-	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED()
 };
 
 #endif // CSTRIKE15_CS_WEAPONPURCHASETRACKER_H

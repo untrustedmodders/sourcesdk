@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tier0/platform.h"
+#include "networksystem/networkvar_vtable.h"
 
 //-----------------------------------------------------------------------------
 // Virtual tables of the two jump implementations of the player movement,
@@ -17,17 +18,17 @@
 abstract_class CCSPlayerLegacyJumpVTable
 {
 public:
-	virtual void Stub_0() = 0;
-	virtual void Stub_1() = 0;
-	virtual void Stub_2() = 0;
+	// Empty here. The member of CCSPlayer_MovementServices that embeds the class overrides the first and the
+	// last: it adds its own offset to a change that has no path index and hands it to the movement services
+	DECLARE_EMBEDDED_NETWORKVAR()
 };
 
 abstract_class CCSPlayerModernJumpVTable
 {
 public:
-	virtual void Stub_0() = 0;
-	virtual void Stub_1() = 0;
-	virtual void Stub_2() = 0;
+	// Empty here. The member of CCSPlayer_MovementServices that embeds the class overrides the first and the
+	// last: it adds its own offset to a change that has no path index and hands it to the movement services
+	DECLARE_EMBEDDED_NETWORKVAR()
 };
 
 #endif // CSTRIKE15_CS_PLAYER_JUMP_H

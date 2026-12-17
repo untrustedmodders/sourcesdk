@@ -19,6 +19,9 @@
 #include "resourcesystem/resourcehandle.h"
 #include "resourcesystem/resourcehandletypes.h"
 #include "scenesystem/isceneanimatableproceduralbonetransforms.h"
+#include "entity2/entitynetwork.h"
+#include "networkvar.h"
+#include "kv3lib/kv3transfer_constants.h"
 
 #include "schemacompiler/schemaon.h"
 
@@ -114,8 +117,7 @@ public:
 
 //-----------------------------------------------------------------------------
 // The model of a skeleton instance and everything computed from it. Embedded in CSkeletonInstance
-// (the game's member is a NetworkVar_m_modelState subclass that overrides NetworkStateChanged and
-// NetworkStateChangedLog). Server layout; the client's is larger.
+// through CNetworkVarEmbedded(). Server layout; the client's is larger.
 //-----------------------------------------------------------------------------
 schema class CModelState
 {
@@ -123,13 +125,10 @@ public:
 	TYPEMETA( MGetKV3ClassDefaults );
 
 	// Empty unless the state is a networked member.
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data );
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data );
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo );
+	DECLARE_EMBEDDED_NETWORKVAR()
 
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
-	CLASS_USES_KV3TRANSFER_VIRTUAL( CModelState );
-	virtual const char *GetClassName() const;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CModelState );
 	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo() const;
 
 public:
@@ -205,6 +204,8 @@ public:
 //-----------------------------------------------------------------------------
 schema class CSkeletonInstance : public CGameSceneNode, public ISceneAnimatableProceduralBoneTransforms
 {
+	DECLARE_CLASS( CSkeletonInstance, CGameSceneNode );
+
 public:
 	TYPEMETA( MGetKV3ClassDefaults );
 
@@ -242,7 +243,7 @@ public:
 	void SetBoneTransformsInSceneObject( CSceneAnimatableObject *pSceneObject, uint8 nLOD ) override;
 
 public:
-	CModelState m_modelState;
+	CNetworkVarEmbedded( CModelState, m_modelState );
 	bool m_bUseParentRenderBounds; META( MNotSaved );
 	bool m_bDisableSolidCollisionsForHierarchy;
 	bool m_bDirtyMotionType; META( MNotSaved );

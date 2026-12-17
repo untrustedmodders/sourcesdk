@@ -132,4 +132,12 @@ struct KV3Transfer_EnumHelpers_StringPairList_t
 	void KV3TransferSave_##classname( CKV3TransferSaveContext *pContext ) const; \
 	void KV3TransferLoad_##classname( CKV3TransferLoadContext *pContext )
 
+//-----------------------------------------------------------------------------
+// A class tagged MHasKV3TransferPolymorphicClassname names itself: a third virtual right behind the
+// pair returns the name of the class, of the most derived one where the derived classes override it.
+//-----------------------------------------------------------------------------
+#define CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( classname ) \
+	CLASS_USES_KV3TRANSFER_VIRTUAL( classname ); \
+	virtual const char *GetClassName() const
+
 #endif // KV3TRANSFER_CONSTANTS_H

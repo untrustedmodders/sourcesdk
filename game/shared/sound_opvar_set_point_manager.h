@@ -12,6 +12,7 @@
 #endif
 
 #include "igamesystem.h"
+#include "networksystem/networkvar_vtable.h"
 
 #include <tier0/utlhashtable.h>
 #include <tier0/utlvector.h>
@@ -39,9 +40,7 @@ public:
 
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
 	// Empty
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data ) {}
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data ) {}
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo ) {}
+	DECLARE_EMBEDDED_NETWORKVAR()
 	CLASS_USES_KV3TRANSFER_VIRTUAL( sndopvarlatchdata_t );
 	virtual const char *GetClassName() const { return "sndopvarlatchdata_t"; }
 

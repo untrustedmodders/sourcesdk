@@ -100,11 +100,12 @@ public:
 
 	~CCSWeaponBaseVData() override;
 	SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() override;
+	
 	void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
 
 	// Also derives m_WeaponCategory from m_WeaponType and reads the "taxonomy" table into m_Taxonomy
 	void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
-	const char *GetKV3TransferClassName() const override;
+	const char *GetClassName() const override;
 
 	// Adds the skeleton and the tracer particle to what CBasePlayerWeaponVData precaches
 	void Precache( const CEntityPrecacheContext *pContext ) override;

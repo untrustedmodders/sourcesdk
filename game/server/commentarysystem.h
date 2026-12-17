@@ -15,6 +15,7 @@
 #include "entitytypes.h"
 #include "kv3lib/kv3transfer.h"
 #include "schemasystem/schematypes.h"
+#include "kv3lib/kv3transfer_constants.h"
 
 #include <tier0/utlvector.h>
 
@@ -64,9 +65,7 @@ public:
 	virtual bool DoesGameSystemReallocate() override;
 
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
-	CLASS_USES_KV3TRANSFER_VIRTUAL( CCommentarySystem );
-	// Returns "CCommentarySystem"
-	virtual const char *GetClassName() const;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CCommentarySystem );
 
 public:
 	// Not a schema field. GameInit clears it

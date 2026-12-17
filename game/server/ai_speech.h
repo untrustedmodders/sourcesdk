@@ -4,6 +4,7 @@
 #pragma once
 
 #include "baseentity.h"
+#include "kv3lib/kv3transfer_constants.h"
 #include "responserules/response_types.h"
 
 class CAI_Concept;
@@ -53,9 +54,11 @@ public:
 	virtual bool SpeakIfAllowed( const void *pConcept, void *pCriteria, bool bRespondingToPlayer, void *pUnknown ) = 0;
 	// Gathers the criteria out of the modifiers first
 	virtual bool SpeakIfAllowed( const void *pConcept, const char *pszModifiers, bool bRespondingToPlayer, void *pUnknown ) = 0;
-	// Empty in every class
-	virtual void Stub_404() = 0;
+	// Called after a response was dispatched; empty in every class
+	virtual void PostSpeakDispatchResponse( CAI_Concept aiConcept, CRR_Response *pResponse ) = 0;
 };
+
+#include "schemacompiler/schemaon.h"
 
 //-----------------------------------------------------------------------------
 // The virtual table of CAI_Expresser, the speech of an entity (160 bytes), a schema class: a
@@ -77,11 +80,9 @@ public:
 	// Empty here
 	virtual void OnSpeechFinished() = 0;
 	virtual bool IsSpeaking() = 0;
-	// Named by what they do, as the KV3 transfer methods of other schema classes
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	// Named by what it does: returns "CAI_Expresser"
-	virtual const char *GetClassName() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CAI_ExpresserVTable );
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // AI_SPEECH_H

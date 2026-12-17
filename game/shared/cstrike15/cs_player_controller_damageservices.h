@@ -29,7 +29,8 @@ struct NetworkStateChangedRemove_t;
 abstract_class CDamageRecordVTable
 {
 public:
-	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED()
 };
 
 #endif // CSTRIKE15_CS_PLAYER_CONTROLLER_DAMAGESERVICES_H

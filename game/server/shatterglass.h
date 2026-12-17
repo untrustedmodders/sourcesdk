@@ -27,7 +27,8 @@ struct NetworkStateChangedRemove_t;
 abstract_class shard_model_desc_tVTable
 {
 public:
-	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR_NOTFLATTENED()
 };
 
 #endif // SHATTERGLASS_H

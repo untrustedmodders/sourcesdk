@@ -11,10 +11,13 @@
 #endif
 
 #include "igamesystem.h"
+#include "kv3lib/kv3transfer_constants.h"
 
 #include <entity2/entityidentity.h>
 #include <tier0/utlvector.h>
 #include <schemasystem/schematypes.h>
+
+#include "schemacompiler/schemaon.h"
 
 class CBaseEntity;
 class KeyValues3;
@@ -73,10 +76,7 @@ abstract_class CShatterGlassShardVTable
 public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
 
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	// "CShatterGlassShard"
-	virtual const char *GetKV3TransferClassName() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CShatterGlassShardVTable );
 };
 
 //-----------------------------------------------------------------------------
@@ -103,5 +103,7 @@ public:
 	// The number of shards in the map; ServerPostSimulate warns when it passes 2048
 	virtual int GetShardCount() = 0;
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // FUNC_SHATTERGLASS_H

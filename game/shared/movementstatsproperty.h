@@ -5,6 +5,9 @@
 
 #include "tier0/platform.h"
 #include "schemasystem/schematypes.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CKV3TransferLoadContext;
 class CKV3TransferSaveContext;
@@ -21,10 +24,9 @@ abstract_class CMovementStatsPropertyVTable
 public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
 
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	// "CMovementStatsProperty"
-	virtual const char *GetKV3TransferClassName() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CMovementStatsPropertyVTable );
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // MOVEMENTSTATSPROPERTY_H

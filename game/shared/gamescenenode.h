@@ -23,6 +23,8 @@
 #include "entitytypes.h"
 #include "kv3lib/kv3transfer_constants.h"
 #include "schemasystem/schematypes.h"
+#include "entity2/entitynetwork.h"
+#include "networkvar.h"
 
 #include "schemacompiler/schemaon.h"
 
@@ -110,8 +112,7 @@ public:
 
 //-----------------------------------------------------------------------------
 // A networked reference to a scene node: the owner entity and the node's name inside the owner's
-// body component. The game's CGameSceneNode::m_hParent is a NetworkVar_m_hParent subclass that
-// overrides NetworkStateChanged and NetworkStateChangedLog.
+// body component. Embedded in CGameSceneNode through CNetworkVarEmbedded().
 //-----------------------------------------------------------------------------
 schema class CGameSceneNodeHandle
 {
@@ -121,12 +122,9 @@ public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
 
 	// Empty unless the handle is a networked member.
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data );
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data );
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo );
+	DECLARE_EMBEDDED_NETWORKVAR()
 
-	CLASS_USES_KV3TRANSFER_VIRTUAL( CGameSceneNodeHandle );
-	virtual const char *GetClassName() const;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CGameSceneNodeHandle );
 
 	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo() const;
 
@@ -144,12 +142,13 @@ public:
 //-----------------------------------------------------------------------------
 schema class CGameSceneNode
 {
+	DECLARE_CLASS_NOBASE( CGameSceneNode );
+
 public:
 	TYPEMETA( MGetKV3ClassDefaults );
 
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
-	CLASS_USES_KV3TRANSFER_VIRTUAL( CGameSceneNode );
-	virtual const char *GetClassName() const;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CGameSceneNode );
 	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo() const;
 	virtual ~CGameSceneNode();
 
@@ -191,9 +190,7 @@ public:
 	virtual bool IsBoneMergeFlexAttachType( CUtlStringToken nAttachName ) const;
 
 	// Empty unless the node is a networked member (CBodyComponentPoint::m_sceneNode).
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data );
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data );
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo );
+	DECLARE_EMBEDDED_NETWORKVAR()
 
 public:
 	// The router of m_vecOrigin: forwards its changes to the node with the offset of m_vecOrigin.
@@ -217,7 +214,7 @@ public:
 	// the server.
 	noschema CInterpolatedVarProcedural< float > *m_p_iv_localScale;
 	noschema CInterpolatedVarProceduralUsingOwnerLerp< TransformHistory_t, CGameSceneNode > *m_p_iv_rootToParent;
-	CGameSceneNodeHandle m_hParent;
+	CNetworkVarEmbedded( CGameSceneNodeHandle, m_hParent );
 	CNetworkOriginCellCoordQuantizedVector m_vecOrigin;
 	noschema Cm_vecOriginInitializer m_m_vecOriginInitializer;
 	QAngle m_angRotation;

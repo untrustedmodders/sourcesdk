@@ -6,6 +6,9 @@
 #include "tier0/platform.h"
 #include "schemasystem/schematypes.h"
 #include "networksystem/networkvar_vtable.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CKV3TransferLoadContext;
 class CKV3TransferSaveContext;
@@ -23,14 +26,14 @@ struct NetworkStateChangedRemove_t;
 abstract_class ActiveModelConfig_tVTable
 {
 public:
-	DECLARE_EMBEDDED_NETWORKVAR_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR()
 
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	// "ActiveModelConfig_t"
-	virtual const char *GetKV3TransferClassName() const = 0;
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( ActiveModelConfig_tVTable );
 
 	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo() const = 0;
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // ACTIVEMODELCONFIG_H

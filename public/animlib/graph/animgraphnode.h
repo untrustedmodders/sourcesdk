@@ -15,6 +15,7 @@
 #include "mathlib/transform.h"
 #include "schemasystem/schematypes.h"
 #include "animlib/graph/animgraph_valuetypes.h"
+#include "kv3lib/kv3transfer_constants.h"
 
 #include "schemacompiler/schemaon.h"
 
@@ -62,10 +63,8 @@ public:
 	{
 	public:
 		virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
-		virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-		virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-		// Name of the most derived definition class, such as "CNmNotNode::CDefinition"
-		virtual const char *GetKV3TransferClassName() const = 0;
+		// GetClassName: name of the most derived definition class, such as "CNmNotNode::CDefinition"
+		CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CDefinition );
 
 		virtual ~CDefinition() {}
 

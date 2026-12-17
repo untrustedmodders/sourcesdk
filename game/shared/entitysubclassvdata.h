@@ -10,6 +10,7 @@
 #include "tier0/utlstringtoken.h"
 #include "networkvar.h"
 #include "schemasystem/schematypes.h"
+#include "kv3lib/kv3transfer_constants.h"
 
 #include "schemacompiler/schemaon.h"
 
@@ -32,11 +33,8 @@ public:
 
 	virtual ~CEntitySubclassVDataBase();
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext );
-
-	// The name of the most derived class, "CEntitySubclassVDataBase" here
-	virtual const char *GetKV3TransferClassName() const;
+	// GetClassName: the name of the most derived class, "CEntitySubclassVDataBase" here
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CEntitySubclassVDataBase );
 
 	// Precaches the resources the data names: empty here, the derived classes precache their
 	// models and particles. Named by what the overrides do.

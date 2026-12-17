@@ -13,6 +13,9 @@
 
 #include "tier0/platform.h"
 #include "schemasystem/schematypes.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CBaseEntity;
 class CKV3TransferLoadContext;
@@ -38,10 +41,8 @@ abstract_class CNmEventConsumerVTable
 {
 public:
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-	// Name of the most derived consumer class
-	virtual const char *GetKV3TransferClassName() const = 0;
+	// GetClassName: name of the most derived consumer class
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CNmEventConsumerVTable );
 
 	virtual ~CNmEventConsumerVTable() {}
 
@@ -63,5 +64,7 @@ public:
 	// Filter before StartEvent: whether the event is of the type the consumer handles
 	virtual bool ShouldConsumeEvent( const void *pSampledEvent ) const = 0;
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // ANIMGRAPH_EVENTCONSUMERS_H

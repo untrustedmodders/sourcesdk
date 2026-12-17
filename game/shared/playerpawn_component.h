@@ -6,6 +6,9 @@
 #include "tier0/platform.h"
 #include "entitytypes.h"
 #include "schemasystem/schematypes.h"
+#include "kv3lib/kv3transfer_constants.h"
+
+#include "schemacompiler/schemaon.h"
 
 class CBasePlayerController;
 class CKV3TransferLoadContext;
@@ -61,11 +64,8 @@ public:
 	virtual datamap_t *GetDataDescMap() = 0;
 
 	// Save and restore m_pComponentGraphController, no derived class overrides them
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const = 0;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) = 0;
-
-	// "CPlayerPawnComponent" for every class
-	virtual const char *GetKV3TransferClassName() const = 0;
+	// GetClassName: "CPlayerPawnComponent" for every class
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CPlayerPawnComponentVTable );
 
 #ifdef CLIENT_DLL
 	// The map of the predicted fields of the class (m_nButtons, m_flMaxspeed ...), chained to
@@ -148,5 +148,7 @@ public:
 	// The first call after the component is linked to its pawn, every class chains to its base
 	virtual void PreInit() = 0;
 };
+
+#include "schemacompiler/schemaoff.h"
 
 #endif // PLAYERPAWN_COMPONENT_H

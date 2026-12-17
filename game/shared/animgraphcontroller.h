@@ -23,6 +23,7 @@
 #include "entity2/entitynetwork.h"
 #include "networksystem/networkvar.h"
 #include "gamescenenode.h"
+#include "networksystem/networkvar_vtable.h"
 
 #include "schemacompiler/schemaon.h"
 
@@ -146,11 +147,8 @@ public:
 	TYPEMETA( MGetKV3ClassDefaults );
 
 	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding();
-	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const;
-	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext );
-
-	// The name of the most derived class, "CAnimGraphControllerBase" here
-	virtual const char *GetKV3TransferClassName() const;
+	// GetClassName: the name of the most derived class, "CAnimGraphControllerBase" here
+	CLASS_USES_KV3TRANSFER_VIRTUAL_CLASSNAME( CAnimGraphControllerBase );
 
 	virtual ~CAnimGraphControllerBase();
 
@@ -556,9 +554,7 @@ public:
 
 	// Empty here; the NetworkVar_m_animationController subclass of the body component routes
 	// them to the body
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data );
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data );
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo );
+	DECLARE_EMBEDDED_NETWORKVAR()
 
 	// Sets m_bSequenceFinished
 	void OnSequenceFinished() override;

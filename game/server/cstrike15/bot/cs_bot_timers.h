@@ -17,6 +17,7 @@
 #include "entitytypes.h"
 #include "spawngrouptypes.h"
 #include "schemasystem/schematypes.h"
+#include "networksystem/networkvar_vtable.h"
 
 #include "schemacompiler/schemaon.h"
 
@@ -50,12 +51,7 @@ public:
 	virtual const char *GetClassName() const { return "CountdownTimer"; }
 
 	// Empty unless the timer is a networked member.
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data ) {}
-	// Empty and not overridden by the network variable wrapper. The middle slot of the
-	// NetworkStateChanged / NetworkStateChangedRemove / NetworkStateChangedLog group of the
-	// embedded network classes (CGameSceneNodeHandle, CEconItemView).
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data ) {}
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo ) {}
+	DECLARE_EMBEDDED_NETWORKVAR()
 
 	// The "CountdownTimer" serializer registered with the network serializer class dictionary.
 	virtual const CNetworkSerializerClassInfo *GetSerializerClassInfo() const { return nullptr; }
@@ -83,9 +79,7 @@ public:
 
 	// Empty: IntervalTimer is never a networked member. The order within the three follows
 	// CountdownTimer's.
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data ) {}
-	virtual void NetworkStateChangedRemove( const NetworkStateChangedRemove_t &data ) {}
-	virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo ) {}
+	DECLARE_EMBEDDED_NETWORKVAR()
 
 	// Save and load m_timestamp and m_nWorldGroupId.
 	CLASS_USES_KV3TRANSFER_VIRTUAL( IntervalTimer );

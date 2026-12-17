@@ -19,7 +19,8 @@ struct NetworkStateChangedRemove_t;
 abstract_class CEffectDataVTable
 {
 public:
-	DECLARE_EMBEDDED_NETWORKVAR_VTABLE()
+	virtual SchemaMetaInfoHandle_t< CSchemaClassInfo > Schema_DynamicBinding() = 0;
+	DECLARE_EMBEDDED_NETWORKVAR()
 };
 
 #endif // EFFECT_DISPATCH_DATA_H

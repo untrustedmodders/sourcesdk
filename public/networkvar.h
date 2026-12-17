@@ -14,6 +14,7 @@
 #include "tier0/dbg.h"
 #include "tier0/platform.h"
 #include "convar.h"
+#include "networksystem/networkvar_vtable.h"
 
 #if defined( CLIENT_DLL ) || defined( GAME_DLL )
 	#include "entityhandle.h"
@@ -221,52 +222,45 @@ static inline void DispatchNetworkStateChanged( T *pObj, const NetworkStateChang
 	CHECK_USENETWORKVARS pObj->NetworkStateChanged( data );
 }
 
-#define DECLARE_EMBEDDED_NETWORKVAR() \
-	template <typename T> friend int ServerClassInit( T * ); \
-	template <typename T> friend int ClientClassInit( T * ); \
-	virtual void NetworkStateChanged() {} virtual void NetworkStateChanged( const NetworkStateChanged_t &data ) {}
+// DECLARE_EMBEDDED_NETWORKVAR() is in networksystem/networkvar_vtable.h
 
-template < typename T, typename ContainingClass, typename GetOffset >
-class NetworkVarEmbedded : public T
-{
-private:
-	// NOTE: Assignment operator is disabled because it doesn't call copy constructors of scalar types within the aggregate, so they are not marked changed
-	template< class U > NetworkVarEmbedded& operator=( U &&val ) = delete;
-
-	T& Data() { return *this; }
-	const T& Data() const { return *this; }
-
-public:
-	operator const T& () const { return Data(); }
-	
-	// $$$REI TODO: Why doesn't this implementation work as an assignment operator?
-	template< typename U >
-	void CopyFrom( U&& src ) {
-		Data() = Forward<U>( src );
-		NetworkStateChanged();
-	}
-
-	const T* Get( void ) const { return &Data(); }
-	T* Get( void ) { return &Data(); }
-
-	ContainingClass* GetEmbeddedVarOuterPtr() { return ( ContainingClass* )( ( ( char* )this ) - GetOffset::Get() ); }
-	virtual void NetworkStateChanged() 
-	{
-		ContainingClass *pOuter = GetEmbeddedVarOuterPtr();
-		DispatchNetworkStateChanged( pOuter );
-	}
-
-	virtual void NetworkStateChanged( const NetworkStateChanged_t &data )
-	{
-		ContainingClass *pOuter = GetEmbeddedVarOuterPtr();
-		DispatchNetworkStateChanged( pOuter, data );
-	}
-};
-
+// The member is a nested NetworkVar_##name class derived from the structure. A change made inside
+// the structure arrives through the virtuals of DECLARE_EMBEDDED_NETWORKVAR(); the subclass turns
+// the local offsets into offsets of the containing class and hands the change on to it: an entity,
+// another embedded structure, or a class with DECLARE_NETWORKVAR_CHAIN().
+//
+// The offsets are left alone when the change already carries a path index: they are then relative
+// to the last object of that path. The change is written to in place, although it comes in as const.
+//
+// NetworkStateChangedRemove() is not overridden: it stays the one of the structure.
+//
+// The expansion needs the full NetworkStateChanged_t (entity2/entitynetwork.h) and a ThisClass
+// (DECLARE_CLASS) in the containing class.
 #define CNetworkVarEmbedded( type, name ) \
-    struct GetOffset_##name{ static FORCEINLINE int Get() { return MyOffsetOf( ThisClass, name ); } }; \
-	typedef NetworkVarEmbedded< type, ThisClass, GetOffset_##name > NetworkVar_##name; \
-	friend class NetworkVarEmbedded< type, ThisClass, GetOffset_##name >; \
+	class NetworkVar_##name; \
+	friend class NetworkVar_##name; \
+	typedef ThisClass ThisClass_##name; \
+	class NetworkVar_##name : public type \
+	{ \
+	public: \
+		ThisClass_##name *GetEmbeddedVarOuterPtr() { return ( ThisClass_##name * )( ( char * )this - MyOffsetOf( ThisClass_##name, name ) ); } \
+		virtual void NetworkStateChanged( const NetworkStateChanged_t &data ) \
+		{ \
+			NetworkStateChanged_t &change = const_cast< NetworkStateChanged_t & >( data ); \
+			if ( change.m_nPathIndex.m_Value == -1 ) \
+			{ \
+				FOR_EACH_VEC( change.m_LocalOffsets, i ) \
+				{ \
+					change.m_LocalOffsets[ i ] += ( uint32 )MyOffsetOf( ThisClass_##name, name ); \
+				} \
+			} \
+			DispatchNetworkStateChanged( GetEmbeddedVarOuterPtr(), data ); \
+		} \
+		virtual void NetworkStateChangedLog( const char *pszFieldName, const char *pszInfo ) \
+		{ \
+			CHECK_USENETWORKVARS GetEmbeddedVarOuterPtr()->NetworkStateChangedLog( pszFieldName, pszInfo ); \
+		} \
+	}; \
 	NetworkVar_##name name;
 
 // Zero the object -- necessary for CNetworkVar and possibly other cases.
