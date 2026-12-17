@@ -23,7 +23,7 @@
 #include "entitytypes.h"
 #include "kv3lib/kv3transfer_constants.h"
 #include "schemasystem/schematypes.h"
-#include "entity2/entitynetwork.h"
+#include "entity2/entityidentity.h"
 #include "networkvar.h"
 
 #include "schemacompiler/schemaon.h"

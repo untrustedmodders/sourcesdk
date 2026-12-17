@@ -19,7 +19,7 @@
 #include "resourcesystem/resourcehandle.h"
 #include "resourcesystem/resourcehandletypes.h"
 #include "scenesystem/isceneanimatableproceduralbonetransforms.h"
-#include "entity2/entitynetwork.h"
+#include "entity2/entityidentity.h"
 #include "networkvar.h"
 #include "kv3lib/kv3transfer_constants.h"
 

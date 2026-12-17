@@ -37,6 +37,7 @@ class CEntityInstance;
 class CEntityHandle;
 class CEntityIndex;
 class CBufferString;
+class CCommand;
 class KeyValues3;
 class CKV3MemberName;
 class CKV3TransferSaveContext;

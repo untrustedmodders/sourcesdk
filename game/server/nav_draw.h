@@ -18,6 +18,7 @@ class CNavArea;
 class CNavMesh;
 class CNavPoly;
 class Vector;
+class QAngle;
 
 //-----------------------------------------------------------------------------
 // The drawing primitives. Every method draws through the debug overlay when there is one;

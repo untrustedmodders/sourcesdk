@@ -15,6 +15,8 @@
 
 class Vector;
 class Color;
+class CUtlString;
+struct matrix3x4_t;
 class CTransform;
 class CEntityHandle;
 class CGameTrace;

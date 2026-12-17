@@ -20,7 +20,7 @@
 #include "animationsystem/ianimationsystem.h"
 #include "animlib/graph/animgraph_valuetypes.h"
 #include "animlib/graph/animgraph_instance.h"
-#include "entity2/entitynetwork.h"
+#include "entity2/entityidentity.h"
 #include "networksystem/networkvar.h"
 #include "gamescenenode.h"
 #include "networksystem/networkvar_vtable.h"
