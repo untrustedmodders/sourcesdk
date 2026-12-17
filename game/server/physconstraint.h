@@ -92,7 +92,7 @@ abstract_class CGenericConstraintVTable : public TBase, public IVPhysicsWatcher
 {
 public:
 	// Overrides IVPhysicsWatcher: a slot of this table on Linux only
-	virtual void NotifyVPhysicsStateChanged( IPhysicsObject *pPhysics, CBaseEntity *pEntity, bool bAwake ) override = 0;
+	virtual void NotifyVPhysicsStateChanged( IPhysicsBody *pPhysics, CBaseEntity *pEntity, bool bAwake ) override = 0;
 };
 
 //-----------------------------------------------------------------------------
@@ -107,7 +107,7 @@ public:
 	// Applies m_hingeFriction to the body when it is dynamic and the flag is set. Overrides IVPhysicsWatcher: a slot of this table on Linux only
 	virtual void NotifyPhysicsBodyStateChanged( IPhysicsBody *pBody, bool bAwake ) override = 0;
 	// Overrides IVPhysicsWatcher: a slot of this table on Linux only
-	virtual void NotifyVPhysicsStateChanged( IPhysicsObject *pPhysics, CBaseEntity *pEntity, bool bAwake ) override = 0;
+	virtual void NotifyVPhysicsStateChanged( IPhysicsBody *pPhysics, CBaseEntity *pEntity, bool bAwake ) override = 0;
 };
 
 //-----------------------------------------------------------------------------
@@ -120,7 +120,7 @@ abstract_class CPhysSlideConstraintVTable : public TBase, public IVPhysicsWatche
 {
 public:
 	// Overrides IVPhysicsWatcher: a slot of this table on Linux only
-	virtual void NotifyVPhysicsStateChanged( IPhysicsObject *pPhysics, CBaseEntity *pEntity, bool bAwake ) override = 0;
+	virtual void NotifyVPhysicsStateChanged( IPhysicsBody *pPhysics, CBaseEntity *pEntity, bool bAwake ) override = 0;
 };
 
 //-----------------------------------------------------------------------------

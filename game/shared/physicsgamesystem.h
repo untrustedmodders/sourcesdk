@@ -29,6 +29,7 @@
 #include "tier0/utlvector.h"
 #include "tier1/utlconcurrentappendvector.h"
 #include "vphysics2/iphysicsworldeventlistener.h"
+#include "vphysics2/physicsworldtypes.h"
 
 class CSkeletonInstance;
 class CResourceManifestPrerequisite;
@@ -85,21 +86,6 @@ namespace physicssound
 		float m_flLastVolume;
 	};
 }
-
-//-----------------------------------------------------------------------------
-// The step results the physics system fills while it simulates the worlds (the type name is in
-// the RTTI of CPhysicsGameSystem::PushDynamicTransformsWorker; the members are named by what the
-// code does with them). 72 bytes
-//-----------------------------------------------------------------------------
-struct VPhysXWorldStepResults
-{
-	// Passed to the entities' sleep handling (the second pass of the post-step callbacks)
-	CUtlVector< IPhysAggregateInstance * > m_SleptAggregates;
-	// Passed to the entities' wake handling and to their post-step update
-	CUtlVector< IPhysAggregateInstance * > m_WokenAggregates;
-	// The aggregates whose bodies moved: PushDynamicTransformsWorker copies their transforms
-	CUtlVector< IPhysAggregateInstance * > m_MovedAggregates;
-};
 
 //-----------------------------------------------------------------------------
 // Registered as "PhysicsGameSystem" (reallocating factory), 1408 bytes on both platforms, aligned
@@ -217,7 +203,7 @@ public:
 
 	// Spawn group handle -> its world physics
 	CUtlMap< uint32, PhysicsSpawnGroups_t, unsigned short > m_PhysicsSpawnGroups;
-	// World index (0 "SV GameInit", 1 "SV EngineTime") -> world
+	// World group id (CEntityIdentity::m_worldGroupId) -> world; GameInit creates 0 and 1, the others are created on demand
 	CUtlMap< uint32, PhysicsWorld_t, unsigned short > m_mapLevelWorlds;
 
 	HMaterialStrong m_hMatWireframe;

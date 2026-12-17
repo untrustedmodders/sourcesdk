@@ -7,7 +7,6 @@
 
 class CBaseEntity;
 class IPhysicsBody;
-class IPhysicsObject;
 
 //-----------------------------------------------------------------------------
 // Told when the entity it watches moves. A second base of CFuncNavBlocker,
@@ -38,7 +37,7 @@ public:
 	virtual ~IVPhysicsWatcher() {}
 
 	// Called when the physics object of the entity changes its sleep state
-	virtual void NotifyVPhysicsStateChanged( IPhysicsObject *pPhysics, CBaseEntity *pEntity, bool bAwake ) = 0;
+	virtual void NotifyVPhysicsStateChanged( IPhysicsBody *pPhysics, CBaseEntity *pEntity, bool bAwake ) = 0;
 	// Called with a physics body and its awake flag; CPhysHinge applies m_hingeFriction to the
 	// body when it is dynamic and awake. Named by what it does
 	virtual void NotifyPhysicsBodyStateChanged( IPhysicsBody *pBody, bool bAwake ) = 0;
