@@ -13,14 +13,13 @@
 #include "tier0/platform.h"
 #include "tier1/utlvector.h"
 #include "appframework/iappsystem.h"
+#include "assetbrowser/iembeddedassetbrowser.h"
 
 class QWidget;
 class QMenu;
 class IAsset;
 class IWorkingSet;
 class IAssetBrowseCallbacks;
-class IEmbeddedAssetPicker;
-class IEmbeddedAssetBrowser;
 
 abstract_class IAssetBrowserSystem : public IAppSystem
 {
@@ -37,14 +36,17 @@ public:
 	// Named by what it does: builds the context menu of the assets and runs it at the cursor position
 	virtual void ExecAssetContextMenu( const CUtlVector< IAsset * > &assets, int nFlags ) = 0;
 
-	virtual IEmbeddedAssetPicker *CreateEmbeddedAssetPicker( QWidget *pParent, const char *pszAssetType, void *pContext ) = 0;
+	// pszDialogName names the picker window the Browse button opens ( see OpenAssetPickerDialog )
+	virtual IEmbeddedAssetPicker *CreateEmbeddedAssetPicker( QWidget *pParent, const AssetBrowseRequest_t &request, const char *pszDialogName ) = 0;
 	virtual void DestroyEmbeddedAssetPicker( IEmbeddedAssetPicker *pPicker ) = 0;
 	virtual IEmbeddedAssetBrowser *CreateEmbeddedAssetBrowser( QWidget *pParent, bool bShowWorkingSetTabs ) = 0;
 	virtual void DestroyEmbeddedAssetBrowser( IEmbeddedAssetBrowser *pBrowser ) = 0;
 
-	// Named by what they do: an asset picker dialog for a browse request ( selects the requested asset
-	// deferred ); the result is the dialog's interface, released with CloseAssetPickerDialog
-	virtual void *OpenAssetPickerDialog( void *pContext, QWidget *pParent, const void *pRequest, const char *pszTitle, bool bModal ) = 0;
+	// Opens an asset picker window for a browse request ( selects pRequest->m_pSelectAsset deferred ); the
+	// listener gets the selections of its pages. pszDialogName picks the saved window state.
+	// bDeferPageRefresh keeps the pages from refreshing until ISemiModalAssetBrowser::SetPageRefreshDeferred( false ).
+	// Release the result with CloseAssetPickerDialog.
+	virtual ISemiModalAssetBrowser *OpenAssetPickerDialog( CAssetSelectionListenerHelper &&listener, QWidget *pParent, const AssetBrowseRequest_t *pRequest, const char *pszDialogName, bool bDeferPageRefresh ) = 0;
 
 	// The native window handle of the asset browser window
 	virtual uint64 GetMainWindowHandle() = 0;
@@ -55,9 +57,9 @@ public:
 	// "Revision Helper" window for the assets
 	virtual void ShowRevisionHelper( const CUtlVector< IAsset * > &assets, bool bShowUnmodified ) = 0;
 
-	// Named by what they do: the assets of the list whose asset type is one of the filter's types
-	virtual void FilterAssets( const CUtlVector< IAsset * > &assets, const void *pFilter, CUtlVector< IAsset * > *pFiltered ) = 0;
-	virtual bool AssetPassesFilter( IAsset *pAsset, const void *pFilter ) = 0;
+	// The assets of the list whose asset type is one of the request's m_AssetTypes ( every asset when empty )
+	virtual void FilterAssets( const CUtlVector< IAsset * > &assets, const AssetBrowseRequest_t *pFilter, CUtlVector< IAsset * > *pFiltered ) = 0;
+	virtual bool AssetPassesFilter( IAsset *pAsset, const AssetBrowseRequest_t *pFilter ) = 0;
 
 	virtual void CloseAssetPickerDialog( void *pDialog ) = 0;
 
@@ -65,8 +67,8 @@ public:
 	virtual void GetSelectedAssets( CUtlVector< IAsset * > *pAssets ) = 0;
 	virtual void SelectAssets( const CUtlVector< IAsset * > &assets, void *pContext, int nFlags ) = 0;
 
-	// "Asset List" popup with the assets
-	virtual void ShowAssetListPopup( const char *pszTitle, int nFlags, const CUtlVector< IAsset * > *pAssets, void *pContext ) = 0;
+	// "Asset List" popup with the assets; ppszDescriptions ( optional ) holds the second column text of each asset
+	virtual void ShowAssetListPopup( const char *pszTitle, int nCount, IAsset *const *ppAssets, const char *const *ppszDescriptions ) = 0;
 
 	virtual QWidget *CreateAssetComboBox( QWidget *pParent, const char *pszAssetType, void *pContext ) = 0;
 	virtual QWidget *CreateSubassetComboBox( QWidget *pParent, const char *pszSubassetType ) = 0;
