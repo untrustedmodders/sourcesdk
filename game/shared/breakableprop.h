@@ -21,8 +21,8 @@ public:
 	virtual ~IBreakableSystem() {}
 
 	// The only method: CPropsBreakableSystem creates the queued break pieces ("break_list", "BreakPiece");
-	// CShatterGlassBreakableSystem the queued glass shards.
-	virtual void Stub_2() = 0;
+	// Named by what it does: creates everything queued for breaking (break pieces from the break list of the model; glass shards in the shatter glass system). Called right after queuing when breaks are not deferred.
+	virtual void ProcessQueuedBreaks() = 0;
 };
 
 #endif // BREAKABLEPROP_H

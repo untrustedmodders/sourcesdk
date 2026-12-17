@@ -23,8 +23,8 @@ public:
 	virtual const char *GetName() const = 0;
 
 	// Returns true in CPathfindGenericTest; CNavAreaBuildPathTest returns true when its first pointer is set and
-	// its second is not.
-	virtual bool Stub_1( const void *, const void * ) = 0;
+	// Build-path test: true when pArg2 +8 is set and +16 is null; generic test: true
+	virtual bool Stub_1( const void *pArg1, const void *pArg2 ) = 0;
 
 	// Returns false in CPathfindGenericTest.
 	virtual bool Stub_2() = 0;
@@ -54,8 +54,8 @@ public:
 	// two vectors it fills.
 	virtual Vector Stub_1() = 0;
 
-	// SplitObs_t calls slot 5 of the wrapped obstacle (four outputs) and clips the result by its float argument.
-	virtual void Stub_2() = 0;
+	// Debug draw of the obstacle shape moved by vecOffset. Named by what it does
+	virtual void Draw( const Color &color, const Vector &vecOffset, float flDuration ) = 0;
 };
 
 #endif // NAV_PATHFIND_H

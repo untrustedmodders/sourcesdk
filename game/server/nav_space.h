@@ -97,13 +97,13 @@ public:
 	virtual void OnActivated() = 0;
 	virtual void OnDeactivated() = 0;
 	// Creates a block (an 80-byte CNavBlock with a new id and the given volume points) and adds
-	// it to m_Blocks
-	virtual void Stub_6() = 0;
-	// Removes the block of the argument's id when the argument is set
-	virtual void Stub_7( void *pArg ) = 0;
+	// Creates a block (80 bytes) from a 40-byte description (bounds plus a point list), takes a free id, stores the centroid, registers it by id and returns it. bArg1 goes to block +65, bArg2 to +64. Named by what it does
+	virtual CNavBlock *AddBlock( uint32 nArg, const void *pBlockDesc, bool bArg1, bool bArg2 ) = 0;
+	// Removes the block by its id and returns the id to the free list. Named by what it does
+	virtual void RemoveBlock( CNavBlock *pBlock ) = 0;
 	// False in CNavSpace; CNavSpaceGame tests the info_nav_space entities against a box grown by
-	// a float
-	virtual void Stub_8() = 0;
+	// Base returns false. The game override takes a float and a box (mins, maxs) and returns true when an info_nav_space entity origin lies inside the box grown by the float; parameter order on Windows not checked
+	virtual bool Stub_8() = 0;
 
 public:
 	// The space loaded from the map (a 64-byte object: its destructor frees a vector of the cell

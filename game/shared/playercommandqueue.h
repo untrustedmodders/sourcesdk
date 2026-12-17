@@ -39,8 +39,8 @@ public:
 	// Zeroes a member.
 	virtual void Stub_6() = 0;
 
-	// Formats the queue state (tick, depth, ping, loss).
-	virtual void Stub_7() = 0;
+	// Named by what it does: logs a formatted line prefixed with the state of the queue (the tick, the player, the queue depth, ping and loss)
+	virtual void Log( int nLevel, const char *pszFormat, ... ) = 0;
 
 	// Returns a member array when it is not empty.
 	virtual void *Stub_8() = 0;

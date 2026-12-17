@@ -8,6 +8,7 @@
 #include "mathlib/vector.h"
 #include "playerslot.h"
 #include "schemasystem/schematypes.h"
+#include "entity2/entityprivatescriptscope.h"
 
 class CBaseEntity;
 class CBasePlayerController;
@@ -123,20 +124,20 @@ public:
 	virtual void RegisterScriptFunctions() = 0;
 	// Named by what it does. C_BaseEntity::CheckInitPredictable of the client makes an entity predictable only when this answers true. False here, true in CMultiplayRules, and CCSGameRules says false in the game phases 4 and 5 (halftime, game over)
 	virtual bool IsEntityPredictionAllowed() = 0;
-	// Returns an empty value in every class: one pointer set to null through the hidden result, a string or a symbol
-	virtual CUtlString Stub_38() = 0;
+	// The private script scope of the game rules: an empty scope in every class, handed back through the hidden result. Never called
+	virtual CEntityPrivateScriptScope GetPrivateScriptScope() = 0;
 	// Named by its strings. CCSGameRules handles CrosshairCode. ISource2GameClients::ClientCommandKeyValues finds the controller of the slot and passes it with the key values
 	virtual void ClientCommandKeyValues( CBasePlayerController *pPlayer, KeyValues *pKeyValues ) = 0;
-	// Returns true in every class
-	virtual bool Stub_40() = 0;
+	// Whether achievements may be awarded; true in every class and never called
+	virtual bool CheckAchievementsEnabled( int nAchievementID ) = 0;
 	// Named by what it does. A weapon adds the use capability to ObjectCaps and sets up its pickup touch only when this answers true; the same in client.dll. Returns true in every class
 	virtual bool AllowWeaponPickup() = 0;
-	// Returns true in every class (one function on Linux for all three classes); ObjectCaps of a weapon adds capability bit 1 when it does and CBreakableProp::Spawn asks it, on the server and in client.dll
-	virtual bool Stub_42() = 0;
+	// Named by what it does. ObjectCaps of a weapon adds the impulse use capability (bit 1) when this answers true, next to AllowWeaponPickup, which gives use in a radius; CBreakableProp::Spawn asks it too, and the client does the same. Returns true in every class
+	virtual bool AllowWeaponImpulseUse() = 0;
 	// CEnvSoundscape::IsEnabled asks it after its own m_bDisabled; in client.dll the callers are the CEnvSoundscape script functions. Returns true in every class
 	virtual bool AllowSoundscapes() = 0;
-	// Returns false in every class, on the client too; no caller found
-	virtual bool Stub_44() = 0;
+	// Whether a connected player may change user info; false in every class, on the client too, and never called
+	virtual bool IsConnectedUserInfoChangeAllowed( CBasePlayerController *pPlayer ) = 0;
 	// The slot before GetTaggedConVarList; ISource2Server::PrintStatus forwards here when the engine runs the status command, with -1 from the server console or the entity index of the client and an empty CBufferString. Empty in every class
 	virtual void PrintStatus( CEntityIndex nPlayerEntityIndex, CBufferString *pOutput ) = 0;
 	// Named by its strings. CMultiplayRules lists sv_gravity

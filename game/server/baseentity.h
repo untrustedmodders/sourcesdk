@@ -6,6 +6,8 @@
 #include "tier0/platform.h"
 #include "tier0/utlstring.h"
 #include "tier0/utlsymbollarge.h"
+#include "tier0/utlstringtoken.h"
+#include "tier1/utlvector.h"
 #include "tier0/globalsymbol.h"
 #include "mathlib/vector.h"
 #include "mathlib/mathlib.h"
@@ -14,6 +16,7 @@
 #include "resourcesystem/resourcehandle.h"
 #include "resourcesystem/resourcehandletypes.h"
 
+class Color;
 class CBaseEntity;
 class CBaseModelEntity;
 class CBaseAnimGraph;
@@ -27,6 +30,7 @@ class CPulseGraphInstance_ServerEntity;
 class CResponseCriteriaSet;
 class CTakeDamageInfo;
 class INextBot;
+class IPhysicsBody;
 class IResponseSystem;
 class ServerClass;
 struct CTakeDamageResult;
@@ -56,16 +60,12 @@ abstract_class CBaseEntityVTable : public CEntityInstance
 public:
 	// The server class of the entity class, or of the nearest base class that has one; nearly every class overrides it
 	virtual ServerClass *GetServerClass() = 0;
-	// Opens the name Stub_49 here for MSVC; never defined, see the end of the class
-private:
-	void Stub_49( int ) const;
-public:
+	// Declared here as in the game: that gives the Spawn() of the end of the class the slot after this line on Windows
+	virtual void Spawn( const CEntityKeyValues *pKeyValues ) override = 0;
 	// Reads disableshadows, disablereceiveshadows, nodamageforces and ownername
 	virtual void SpawnShared( const CEntityKeyValues *pKeyValues ) = 0;
-	// Opens the name Stub_51 here for MSVC; never defined, see the end of the class
-private:
-	void Stub_51( int ) const;
-public:
+	// Declared here as in the game: that gives the Precache() of the end of the class the slot after this line on Windows
+	virtual void Precache( const CEntityPrecacheContext *pContext ) override = 0;
 	virtual void PopulatePoseParameters() = 0;
 	// Called by CModelState::SetupModel
 	virtual void OnNewModel( CWeakHandle< InfoForResourceTypeCModel > hOldModel, CWeakHandle< InfoForResourceTypeCModel > hNewModel ) = 0;
@@ -100,12 +100,12 @@ public:
 	virtual void DrawVCollide( bool bUnknown, float flDuration ) = 0;
 	// Drops the physics of the scene node; called by UpdateOnRemove of the pawns
 	virtual void VPhysicsDestroyObject() = 0;
-	virtual void VPhysicsUpdate( void *pPhysics ) = 0;
+	virtual void VPhysicsUpdate( IPhysicsBody *pPhysics ) = 0;
 	// The index of a physics body among the bodies of the entity, -1 when it is not one of them; never overridden. Named by what it does. Asked by SetGroundEntity on the ground entity, the answer goes to m_nGroundBodyIndex
-	virtual int GetPhysicsBodyIndex( void *pPhysicsBody, bool bUnknown ) = 0;
+	virtual int GetPhysicsBodyIndex( IPhysicsBody *pPhysicsBody, bool bRagdoll ) = 0;
 	virtual void VPhysicsTakeDamage( const CTakeDamageResult &result ) = 0;
 	// The mass of the body divided by the total mass of the moveable bodies: the share of the damage impulse VPhysicsTakeDamage gives that body; the ragdolls return a convar instead when it is not negative. Named by what it does
-	virtual float GetDamageForceMassFraction( void *pPhysicsBody, float flTotalMass ) = 0;
+	virtual float GetDamageForceMassFraction( IPhysicsBody *pPhysicsBody, float flTotalMass ) = 0;
 	// Empty; CBaseCombatCharacter deals the crush damage here
 	virtual void VPhysicsShadowCollision( int nIndex, gamevcollisionevent_t *pEvent ) = 0;
 	// Calls VPhysicsCollisionEffects, then clears a flag of both entities once they have come to rest
@@ -215,8 +215,8 @@ public:
 	virtual CBaseEntity *GetEnemy() = 0;
 	// Empty; CBaseAnimGraph and CCSWeaponBase override it. Called last by CGameSceneNode::UpdateEntityForHierarchyChange with the entity of the previous parent node. Named by what it does. Called for weapons
 	virtual void OnParentChanged( CBaseEntity *pOldParent ) = 0;
-	// Empty in every class.
-	virtual void Stub_146() = 0;
+	// Empty in every class. Empty and never called on the server. Takes a list of entities and may add to it: the client calls its own with the entities of a hierarchy before it handles their prediction fields
+	virtual void Stub_146( CUtlVector< CBaseEntity * > &entities ) = 0;
 	virtual void Use( InputData_t *pInput ) = 0;
 	// Returns true in every class. The last check of CPlayer_UseServices::IsUseableEntity, after the use capabilities of ObjectCaps: the entity is usable only when it answers true for the pawn of the services. Asked about doors and pawns the player looks at. Named by its caller
 	virtual bool CanBeUsedBy( CBaseEntity *pPawn ) = 0;
@@ -343,31 +343,27 @@ public:
 	virtual void OnCreatedServerRagdoll( CBaseModelEntity *pRagdoll ) = 0;
 	// Empty; overridden by the grenade projectiles and the bomb
 	virtual void PerformCustomPhysics( Vector *pNewPosition, Vector *pNewVelocity, QAngle *pNewAngles, QAngle *pNewAngVelocity ) = 0;
-	// Keeps the Spawn of CEntityInstance visible next to the one below
-	using CEntityInstance::Spawn;
-	// Empty; overridden by the weapons, the beams, the sprites and the ladders
-	virtual void Spawn() = 0;
+	// Empty; overridden by the weapons, the beams, the sprites and the ladders: the classes whose code is shared with the client, where the same method runs before the first network update of the entity. Nothing on the server calls it
+	virtual void PreFirstNetworkUpdate() = 0;
 
 	// The two below are 229 and 230 on Linux and 49 and 51 on Windows: MSVC lays out the
 	// virtual methods of a name where the class first declares the name, and the
-	// declarations after GetServerClass and SpawnShared above do that
-	// Returns null or false in every class
-	virtual bool Stub_49() = 0;
-	// Returns null or false in every class
-	virtual void *Stub_51() = 0;
-	// Returns null or false in every class. Not an overload of Spawn (Windows 229 is Spawn); its Linux body is not folded with the bool of 229, so its type is not bool f()
-	virtual bool Stub_230() = 0;
+	// overrides after GetServerClass and SpawnShared above do that
+	// Returns false, never overridden and never called. The first of a block of methods with outdated signatures that the class keeps at its end (private in the game): a class that still declares the old method does not compile against it
+	virtual bool Spawn() = 0;
+	// Returns 0, never overridden and never called; a method of the same block
+	virtual int Precache() = 0;
+	// Returns false, never overridden and never called; a method of the same block. Named by its place in the block and by its type: a bool with a parameter, unlike Spawn() above
+	virtual bool SetName( CUtlSymbolLarge sName ) = 0;
 
-	// Returns 0 in every class. Returns 0
-	virtual float Stub_231() = 0;
-	// Returns 0 in every class. Returns 0
-	virtual float Stub_232() = 0;
-	// Returns 0 in every class. Returns 0
-	virtual float Stub_233() = 0;
-	// Empty in every class
+	// Three more of those methods; they return 0. MSVC lays the three overloads out in reverse order (Windows 233, 232, 231)
+	virtual float KeyValue( CUtlStringToken nKey, const char *pszValue ) = 0;
+	virtual float KeyValue( CUtlStringToken nKey, float flValue ) = 0;
+	virtual float KeyValue( CUtlStringToken nKey, const Vector &vecValue ) = 0;
+	// Empty in every class. The last method of that block; it takes two pointers and its name is not known
 	virtual void Stub_234() = 0;
-	// Empty in every class
-	virtual void Stub_235() = 0;
+	// Empty, never overridden and never called on the server
+	virtual void ModifyEconParticles( int nParticleIndex, Color *pColor ) = 0;
 	// Returns true in every class; a choreo scene speaking for this actor uses a CPASAttenuationFilter when true and a CBroadcastRecipientFilter when false. Named by what it does
 	virtual bool ShouldAttenuateSpeech() = 0;
 	// Allocates the object the caller stores in m_pPulseGraphInstance; overridden by the Pulse blackboard entity

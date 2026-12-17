@@ -36,22 +36,34 @@ namespace NavRecorder
 abstract_class IPathfindRecorder
 {
 public:
-	virtual void Stub_0() = 0;
-	virtual void Stub_1() = 0;
-	virtual void Stub_2() = 0;
-	virtual void Stub_3() = 0;
-	virtual void Stub_4() = 0;
-	virtual void Stub_5() = 0;
-	virtual void Stub_6() = 0;
-	virtual void Stub_7() = 0;
-	virtual void Stub_8() = 0;
+	// Start record: start and goal keys (kind byte plus id) and positions, two floats
+	virtual void Stub_0( const void *pStart, const void *pStartPos, const void *pGoal, const void *pGoalPos, float flArg1, float flArg2 ) = 0;
+	// One pointer
+	virtual void Stub_1( const void *pArg ) = 0;
+	// One pointer
+	virtual void Stub_2( const void *pArg ) = 0;
+	// One float, before the search loop
+	virtual void Stub_3( float flArg ) = 0;
+	// Pointer and float
+	virtual void Stub_4( const void *pArg, float flArg ) = 0;
+	// Start area rejected by the cost check
+	virtual void Stub_5( const void *pArea ) = 0;
+	// Start area with a blocking flag
+	virtual void Stub_6( const void *pArea ) = 0;
+	// Two pointers
+	virtual void Stub_7( const void *pArg1, const void *pArg2 ) = 0;
+	// One float, at the end
+	virtual void Stub_8( float flArg ) = 0;
 	virtual void Stub_9() = 0;
 	virtual void Stub_10() = 0;
-	virtual void Stub_11() = 0;
+	// Open list ran empty
+	virtual void Stub_11( int *pArg1, uint64 nArg2 ) = 0;
 	virtual void Stub_12() = 0;
 	virtual void Stub_13() = 0;
-	virtual void Stub_14() = 0;
-	virtual void Stub_15() = 0;
+	// Success or already in the goal area
+	virtual void Stub_14( const void *pArg1, const void *pArg2 ) = 0;
+	// Three pointers
+	virtual void Stub_15( const void *pArg1, const void *pArg2, const void *pArg3 ) = 0;
 };
 
 } // namespace NavRecorder

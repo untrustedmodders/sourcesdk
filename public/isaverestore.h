@@ -12,6 +12,8 @@
 #include "datamap.h"
 #include "mathlib/vmatrix.h"
 #include "tier0/refcount.h"
+#include "engine/savegame.h"
+#include "engine2/isource2engine.h"
 
 #if defined( _WIN32 )
 #pragma once
@@ -398,44 +400,46 @@ public:
 	virtual const char *GetCurrentMod() const = 0;
 	// Whether the physics system has the level's aggregate
 	virtual bool IsReadyToSave() = 0;
-	virtual void *SaveGame_Start( const void *pSaveParams ) = 0;
+	virtual SaveRestoreDataHandle_t SaveGame_Start( const SaveGameParams_t &params ) = 0;
 	// Writes the game header and the spawn groups; no .sav file for a transition
-	virtual bool SaveGame_Finalize( void *pSaveData ) = 0;
+	virtual bool SaveGame_Finalize( SaveRestoreDataHandle_t hSaveData ) = 0;
 	virtual bool StreamEntitiesToFile( void *pSaveData, const void *pEntities ) = 0;
 	virtual const char *SaveGame_GetLastSaveFile() = 0;
 	virtual void SaveGame_ForgetLastSave() = 0;
-	// Walks the key values of the spawned entities
-	virtual void Stub_25() = 0;
-	virtual bool SaveGame( const char *pszName ) = 0;
-	// Decides between auto and quick saves ("autosave", "autosavedangerous", "quicksave")
-	virtual void Stub_27() = 0;
-	// Deletes the oldest saves ("sav", "jpg")
-	virtual void AgeSaveList() = 0;
-	// Returns a member
-	virtual void *Stub_29() = 0;
+	// For each 24-byte entry whose entity has no key values yet, creates them and copies the entry's key values in
+	virtual void Stub_25( int nCount, const void *pEntries ) = 0;
+	// Saves the game as the parameters describe
+	virtual SaveGameResult_t SaveGame( const SaveGameParams_t &params ) = 0;
+	// Turns a save command into the pending save request: parses "wait" and "notmostrecent", picks quick save, autosave or dangerous autosave from the name
+	virtual void Stub_27( bool bNotMostRecent, const char *pszSaveName, const CCommand &args ) = 0;
+	// Commits a pending dangerous autosave as the autosave
+	virtual void AutoSaveDangerousIsSafe() = 0;
+	// Returns what SetMostRecentElapsedTime set
+	virtual const ElapsedTime_t &GetMostRecentElapsedTime() = 0;
 	virtual void SetMostRecentElapsedTime( const ElapsedTime_t &time ) = 0;
 	virtual void AccumulateElapsedTime() = 0;
-	// The elapsed seconds; AccumulateElapsedTime calls it
-	virtual float Stub_32() = 0;
-	// Formats a string from the argument
-	virtual CUtlString Stub_33( const char *pszName ) = 0;
+	// Whole seconds since the elapsed time was last accumulated, never negative; AccumulateElapsedTime calls it
+	virtual int Stub_32() = 0;
+	// Returns a copy of the string
+	virtual CUtlString Stub_33( const CUtlString &sName ) = 0;
 	// Returns a member
 	virtual void *Stub_34() = 0;
 	virtual void StartNewRestore() = 0;
-	// "AsyncSave" on the save thread, "MainThread" otherwise
-	virtual const char *Stub_36() const = 0;
+	// "MainThread" or "Async<id>" with "AsyncSave" while an async save runs; a prefix for log lines
+	virtual CUtlString Stub_36() const = 0;
 	// Sets a string member that Stub_38 returns
-	virtual void Stub_37( const char *pszValue ) = 0;
-	virtual const char *Stub_38() const = 0;
+	virtual void SetMostRecentSaveGame( const char *pszSaveName ) = 0;
+	// Returns what SetMostRecentSaveGame set
+	virtual const char *GetMostRecentlyLoadedFileName() const = 0;
 	// Queries on the save state
-	virtual bool Stub_39() const = 0;
+	virtual bool IsSaveInProgress() const = 0;
 	virtual bool Stub_40() const = 0;
 	virtual bool Stub_41() const = 0;
 	virtual void FinishAsyncSave() = 0;
 	// Returns a byte member
-	virtual bool Stub_43() const = 0;
-	// Builds "save/<name>.hl1" for a file name
-	virtual CUtlString Stub_44( const char *pszName ) = 0;
+	virtual bool IsAutoSaveDangerousInProgress() const = 0;
+	// Whether the save data of the loading spawn group holds the entity file "save/<name>.hl1"
+	virtual bool HasSaveFileEntities( uint32 nSpawnGroup, void *pUnknown, ILoadingSpawnGroup *pLoadingSpawnGroup ) = 0;
 };
 
 //-----------------------------------------------------------------------------

@@ -18,8 +18,8 @@ abstract_class CBaseCombatCharacterVTable : public TBase
 public:
 	// A static table; overridden by CBasePlayerPawn
 	virtual const void *GetPhysicsImpactDamageTable() = 0;
-	// Returns the address of the same static object in every class. A second static table, which VPhysicsShadowCollision takes for a network client
-	virtual const void *Stub_307() = 0;
+	// Named by what it does: a second static table, which VPhysicsShadowCollision takes instead of GetPhysicsImpactDamageTable when the other entity is a network client; never overridden
+	virtual const void *GetPhysicsImpactDamageTableForNetClient() = 0;
 	// Returns true in every class
 	virtual bool Stub_308() = 0;
 	// Calls the other one with the WorldSpaceCenter of the entity

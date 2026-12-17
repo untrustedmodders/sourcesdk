@@ -55,8 +55,8 @@ public:
 	virtual const void *GetFootstepEntry() = 0;
 	// Null here and on the client; the AG2 contact event consumer (CNmEventConsumerContact) asks it for the entity a contact event refers to. Named by its caller
 	virtual CBaseEntity *GetContactEventTarget( const void *pContact ) = 0;
-	// Returns null or false in every class.
-	virtual void *Stub_290() = 0;
+	// Returns false in every class and is never called
+	virtual bool IsViewModel() = 0;
 	// False on the server; on the client only C_ClientRagdoll returns true.
 	virtual bool IsClientRagdoll() = 0;
 	// Sets m_bClientSideRagdoll and m_vecForce when CanBecomeRagdoll or the second argument allows it; called by BecomeRagdoll of the pawn. Never overridden

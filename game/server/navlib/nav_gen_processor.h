@@ -23,8 +23,8 @@ abstract_class CNavGenPolyProcessorStageBase
 public:
 	virtual ~CNavGenPolyProcessorStageBase() = 0;
 	// Runs the stage; pure in the base. The pipeline runs a stage only while m_bEnabled is set
-	// and times it
-	virtual void Stub_2() = 0;
+	// Runs the stage on the build context; true makes the caller compact the polygons. The caller times it and prints the stage line. Named by what it does
+	virtual bool Process( void *pContext ) = 0;
 
 public:
 	// The pipeline skips a disabled stage; initialised from the convar nav_gen_true. Named by

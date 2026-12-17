@@ -23,6 +23,9 @@ class IParticleCollection;
 class ISceneWorld;
 class CHitBoxSet;
 class FourRays;
+class FourVectors;
+struct LightDesc_t;
+struct AABB_t;
 struct RayTracingResult;
 struct ModelHitBoxInfo_t;
 struct ParticleModelQueryInfo_t;
@@ -40,8 +43,8 @@ struct HDeferredLight__;
 abstract_class IParticleSystemQuery
 {
 public:
-	// The client returns the transform of the entity behind a handle; the server an identity transform.
-	virtual void Stub_0() = 0;
+	// Named by what it does: the transform of the entity behind the handle (an identity transform without one, and in the server).
+	virtual CTransform GetEntityTransform( CEntityHandle hEntity ) = 0;
 
 	// The client writes a pointer it finds through the entity of a scene object (null when there is none);
 	// the server writes null to its pointer argument.
@@ -71,8 +74,8 @@ public:
 
 	// The client returns the bounds of one object of a ray trace environment (the precipitation entities, the
 	// blockers, or the environments the client builds), drawing them when debugging; the server returns
-	// empty bounds. Called by the ray trace environment cull initializer.
-	virtual void Stub_7() = 0;
+	// Named by what it does: the bounds of object nObject of ray trace environment nEnvironment (0 the precipitation entities), drawn when debugging; empty bounds in the server. Called by the ray trace environment cull initializer.
+	virtual AABB_t GetRayTraceEnvironmentObjectBounds( int nEnvironment, int nObject ) = 0;
 
 	// NONE, DEBRIS, INTERACTIVE, NPC, ACTOR and PASSABLE to their collision group; 4 for anything else.
 	virtual int GetCollisionGroupFromName( const char *pszName ) = 0;
@@ -88,8 +91,8 @@ public:
 		int nBufSize, CTransform *pTransformsOut ) = 0;
 
 	// The client does what GetControllingObjectHitBoxTransforms does for the entity behind a handle instead
-	// of a control point; the server returns 0.
-	virtual void Stub_11() = 0;
+	// Named by what it does: what GetControllingObjectHitBoxTransforms does, for the entity behind a handle; returns how many were written. The server returns 0.
+	virtual int GetEntityHitBoxTransforms( CEntityHandle hEntity, const CHitBoxSet *pHitBoxSet, int nBufSize, CTransform *pTransformsOut ) = 0;
 
 	// One box entry per bone of the model at a control point (a box of +-8 units at the bone); returns how
 	// many were written. The server returns 0.
@@ -97,12 +100,12 @@ public:
 		ModelHitBoxInfo_t *pHitBoxOutputBuffer ) = 0;
 
 	// The client does what GetControllingObjectBoneInfo does for the entity behind a handle; the server
-	// returns 0.
-	virtual void Stub_13() = 0;
+	// Named by what it does: what GetControllingObjectBoneInfo does, for the entity behind a handle (an 80-byte box of +-8 units per bone); returns how many were written. The server returns 0.
+	virtual int GetEntityBoneInfo( CEntityHandle hEntity, int nBufSize, ModelHitBoxInfo_t *pHitBoxOutputBuffer ) = 0;
 
 	// The client fills a box list (count at offset 28, 80-byte entries at offset 40) from the physics shapes
-	// of the entity at a control point and returns the count; the server returns 0.
-	virtual void Stub_14() = 0;
+	// Named by what it does: fills a box list (count at offset 28, 80-byte entries at offset 40) from the physics shapes of the entity at a control point and returns the count; the server returns 0.
+	virtual int GetControllingObjectPhysicsHitBoxes( IParticleCollection *pParticles, int nControlPointNumber, void *pHitBoxes ) = 0;
 
 	// The oriented bounds of the entity at a control point, relative to the control point; zero in the server.
 	virtual void GetControllingObjectOBBox( IParticleCollection *pParticles, int nControlPointNumber, Vector &vecMin, Vector &vecMax ) = 0;
@@ -121,20 +124,20 @@ public:
 
 	// The client returns the eye transform of the player behind a handle (or of the local player), with or
 	// without the eye angles; the server does the same with its players. Called by the operator that moves a
-	// control point to the player.
-	virtual void Stub_19() = 0;
+	// Named by what it does: the eye transform of the player behind the handle (or of the local player), with or without the eye angles; the server does the same with its players. Called by the operator that moves a control point to the player.
+	virtual CTransform GetPlayerEyeTransform( CEntityHandle hPlayer, bool bUseEyeAngles ) = 0;
 
 	// The client returns the entity handle of the object at a control point (the world trace operators pass
-	// it to TraceLine to ignore it); the server returns 0.
-	virtual void Stub_20() = 0;
+	// Named by what it does: the entity handle of the object at a control point (the world trace operators pass it to TraceLine to ignore it); the server returns 0.
+	virtual CEntityHandle GetControllingObjectHandle( IParticleCollection *pParticles, int nControlPointNumber ) = 0;
 
 	// The client writes the transform of the entity behind a handle as a 3x4 matrix and returns true; the
-	// server returns 0.
-	virtual void Stub_21() = 0;
+	// Named by what it does: writes the transform of the entity behind the handle as a 3x4 matrix and returns true; the server returns false. Called by the world trace constraint.
+	virtual bool GetEntityTransformMatrix( CEntityHandle hEntity, matrix3x4_t *pMatrix ) = 0;
 
 	// The client converts a point into the space of the entity behind a handle and returns true; the server
-	// returns 0. Called by the world trace constraint.
-	virtual void Stub_22() = 0;
+	// Named by what it does: converts a point into the space of the entity behind the handle and returns true; the server returns false. Called by the world trace constraint.
+	virtual bool TransformPointToEntitySpace( CEntityHandle hEntity, const Vector &vecPoint, Vector *pLocalPoint ) = 0;
 
 	// The activity of a model by name; -1 in the server and in the client.
 	virtual int GetActivityNumber( void *pModel, const char *pszActivityName ) = 0;
@@ -150,8 +153,8 @@ public:
 	virtual float GetPointVisibilityPercentage( Vector &vecPos, float &flRadius ) = 0;
 
 	// The client does what GetModelFromCPObject does for the entity behind a handle; the server writes null
-	// and -1.
-	virtual int Stub_27() = 0;
+	// Named by what it does: what GetModelFromCPObject does, for the entity behind a handle (a default model without one); the server writes null and -1.
+	virtual void GetModelFromEntity( CEntityHandle hEntity, int nIgnored, bool bIgnored, ParticleModelQueryInfo_t *pInfo ) = 0;
 
 	// The model and the skeleton of the entity at a control point (a default model without one). The game
 	// ignores nIgnored and bIgnored. The server writes null and -1.
@@ -176,34 +179,34 @@ public:
 	virtual void DeleteDeferredLight( HDeferredLight__ *hLight ) = 0;
 
 	// The client forwards to a client interface; the standard light renderer creates its lights with it. The
-	// server returns 0.
-	virtual void Stub_34() = 0;
+	// Creates or updates a light of the standard light renderer and returns its handle; 0 in the server.
+	virtual HDeferredLight__ *UpdateStandardLight( ISceneWorld *pWorld, const LightDesc_t &desc, HDeferredLight__ *&hLight ) = 0;
 
-	// The client forwards to a client interface; the standard light renderer releases its lights with it.
-	virtual void Stub_35() = 0;
+	// Releases a light of the standard light renderer.
+	virtual void DeleteStandardLight( HDeferredLight__ *hLight ) = 0;
 
 	// The client forwards to a client interface; the omni light and light beam renderers create their lights
-	// with it. The server returns 0.
-	virtual void Stub_36() = 0;
+	// Named by what it does: creates or updates a light of the omni light and light beam renderers (pLightDesc is a 300-byte light record per light, pTransform a constant block read as vectors, hLight the handle slot of the light) and returns its handle; 0 in the server.
+	virtual HDeferredLight__ *UpdateTransformedLight( ISceneWorld *pWorld, const void *pLightDesc, const void *pTransform, HDeferredLight__ *&hLight ) = 0;
 
 	// The client forwards to a client interface; the omni light and light beam renderers release their lights
-	// with it.
-	virtual void Stub_37() = 0;
+	// Named by what it does: releases a light of the omni light and light beam renderers.
+	virtual void DeleteTransformedLight( HDeferredLight__ *hLight ) = 0;
 
-	// The post processing renderer creates its post processing object with it; the server returns 0.
-	virtual void Stub_38() = 0;
+	// Named by what it does: creates the post processing object of the post processing renderer from its resource (m_hPostTexture) and priority group (m_nPriority) and returns it; 0 in the server.
+	virtual void *CreatePostProcessing( const void *hPostTexture, int nPriority, void *pContext ) = 0;
 
-	// The post processing renderer releases that object with it. Empty in the server.
-	virtual void Stub_39() = 0;
+	// Named by what it does: releases the object CreatePostProcessing returned. Empty in the server.
+	virtual void DeletePostProcessing( void *hPostProcessing, void *pContext ) = 0;
 
-	// The post processing renderer updates that object with it. Empty in the server.
-	virtual void Stub_40() = 0;
+	// Named by what it does: updates the object CreatePostProcessing returned with the strength (m_flPostProcessStrength averaged over the particles). Empty in the server.
+	virtual void UpdatePostProcessing( void *hPostProcessing, void *pContext, float flStrength ) = 0;
 
-	// The volumetric emitter renderer updates its emitter with it. Empty in the client and the server.
-	virtual void Stub_41() = 0;
+	// Named by what it does: the volumetric emitter renderer passes a description built from its inputs (position, velocity, the float inputs, the type fields, the channel name) and the 16-byte state of the emitter (handle at offset 0). Empty in the client and the server.
+	virtual void UpdateVolumetricEmitter( const void *pEmitterDesc, void *pEmitterState ) = 0;
 
-	// The volumetric emitter renderer releases its emitter with it. Empty in the client and the server.
-	virtual void Stub_42() = 0;
+	// Named by what it does: releases the emitter of a 16-byte state (handle at offset 0); the caller clears the state afterwards. Empty in the client and the server.
+	virtual void DeleteVolumetricEmitter( void *pEmitterState ) = 0;
 
 	// Empty in the client and the server; no caller in the particle library.
 	virtual void Stub_43() = 0;
@@ -235,11 +238,11 @@ public:
 	virtual Vector GetWindVelocityAtLocation( const Vector &vecPos ) = 0;
 
 	// The client returns ( stack hash << 32 ) | the index of a global sound float, for the operator that
-	// drives a control point from a global sound float; the server returns -1.
-	virtual int Stub_52() = 0;
+	// Named by what it does: the stack hash of the sound operator stack and the token of the field (ISoundOpSystem::GetStackHash and GetFieldToken), packed into one value for GetSoundStackFieldFloat; the server returns -1.
+	virtual uint64 GetSoundStackFieldHandle( const char *pszStackName, const char *pszOperatorName, const char *pszFieldName ) = 0;
 
-	// The client returns the value of a global sound float, for the same operator; the server returns zero.
-	virtual void Stub_53() = 0;
+	// Named by what it does: the value of the sound operator stack field GetSoundStackFieldHandle returned (ISoundOpSystem::GetLibraryStackField); zero in the server.
+	virtual float GetSoundStackFieldFloat( const uint64 &hField, int16 nIndex ) = 0;
 
 	// The time the model renderer decodes animations at; 0 in the client and the server.
 	virtual double GetAnimDecodeRealTime() const = 0;
@@ -263,15 +266,15 @@ public:
 		float flParam3, float flParam4, float flParam5, float flParam6 ) = 0;
 
 	// The callback operator calls it with its particle collection; the client walks up to the root collection
-	// and calls its callback. Empty in the server.
-	virtual void Stub_60() = 0;
+	// Named by what it does: walks up to the root collection of pParticles and calls its callback; empty in the server. Called by the callback operator.
+	virtual void CallRootCollectionCallback( IParticleCollection *pParticles ) = 0;
 
 	// The game liquid spill operator calls it. Empty in the client and the server.
 	virtual void Stub_61() = 0;
 
 	// The client asks one of its systems for a resource by its argument, writes the resource handle and
-	// returns true; the server returns 0. Called on the way of the skinned control point snapshot operators.
-	virtual void Stub_62() = 0;
+	// Named by what it does: the combined model of a model (ISource2Client::GetModelCombineInfo); writes its handle and returns true, false when there is none and in the server. Called on the way of the skinned control point snapshot operators.
+	virtual bool GetCombinedModel( const void *hModel, void **phCombinedModel ) = 0;
 
 	// The server returns 0.
 	virtual void Stub_63() = 0;
@@ -279,8 +282,8 @@ public:
 	// The external game impulse force calls it and tests the returned mask; the client and the server return 0.
 	virtual void Stub_64() = 0;
 
-	// The particle impulse initializer passes its impulses to it. Empty in the client and the server.
-	virtual void Stub_65() = 0;
+	// Named by what it does: the particle impulse initializer passes one impulse record per particle (position, radius, magnitude, falloff function and exponent, impulse type). Empty in the client and the server.
+	virtual void AddParticleImpulse( const void *pImpulse ) = 0;
 
 	// The offscreen decay operator calls it with its bounds and uses what it returns (the client body is large,
 	// with a handle and the bounds); the server returns 0.
@@ -318,19 +321,19 @@ public:
 	virtual void Stub_75() = 0;
 
 	// The external wind force and the operator that moves a control point to the water surface call it; the
-	// server returns 0.
-	virtual void Stub_76() = 0;
+	// Named by what it does: a water query over a box for nCount entries (the client answers when the box is not empty, false in the server); called by the particle water check, the operator that moves a control point to the water surface and the external wind force. The pointer arguments are not identified.
+	virtual bool GetWaterInBounds( int nCount, void *pArg2, void *pArg3, void *pArg4, void *pArg5, AABB_t bounds, void *pArg7, void *pArg8 ) = 0;
 
 	// Many vector operators (set / init vector, lock to bone, wind and noise forces) call it; the client fills
 	// its output array with one vector per entry when the box it gets is not empty and returns true, the
-	// server returns 0.
-	virtual void Stub_77() = 0;
+	// Named by what it does: writes the gravity ( 0, 0, -gravity ) into nCount FourVectors of pGravity when the box is not empty and returns true; the server returns false. Called by the gravity operators and many vector operators.
+	virtual bool GetGravityInBounds( IParticleCollection *pParticles, int nCount, const void *pPositions, FourVectors *pGravity, void *pArg5, AABB_t bounds ) = 0;
 
 	// Empty in the client and the server.
 	virtual void Stub_78() = 0;
 
-	// The external wind force calls it; the server returns 0.
-	virtual void Stub_79() = 0;
+	// Named by what it does: the external wind force passes its particles (a count of 4-wide groups, positions, the output and the box) for the wind velocities; the server returns 0.
+	virtual void GetWindInBounds( IParticleCollection *pParticles, int nCount, const void *pPositions, void *pWind, void *pArg5, AABB_t bounds ) = 0;
 
 	// The server returns -1.
 	virtual int Stub_80() = 0;
@@ -356,25 +359,25 @@ public:
 	// The client physics operator calls it per object. Empty in the client and the server.
 	virtual void Stub_87() = 0;
 
-	// The client physics impulse renderer calls it. Empty in the client and the server.
-	virtual void Stub_88() = 0;
+	// Named by what it does: the client physics impulse renderer passes a range of particles with two per-particle values (one of them multiplied by 100) and its simulation id filter. Empty in the client and the server.
+	virtual void AddClientPhysicsImpulse( IParticleCollection *pParticles, int nSimIdFilter, int nFirstParticle, int nParticleCount, const float *pValues, const float *pScaledValues ) = 0;
 
 	// The server returns 0.
 	virtual void Stub_89() = 0;
 
-	// The game decal renderer calls it with its decals (the client body is large). Empty in the server.
-	virtual void Stub_90() = 0;
+	// Named by what it does: the game decal renderer passes its decal requests (the client places them). Empty in the server.
+	virtual void AddGameDecals( const void *pDecals ) = 0;
 
 	// The particle system renderer queues a request with it (the client copies the request and its name
-	// into a locked list). Empty in the server.
-	virtual void Stub_91() = 0;
+	// Named by what it does: the particle system renderer queues a request with it (the client copies it into a 304-byte entry of a locked list). Empty in the server.
+	virtual void QueueParticleSystemRequest( const void *pRequest ) = 0;
 
 	// Many operators ask it about the entity behind a handle; the client copies a 1052-byte block of the
 	// player slot of that entity (or of the local player) and returns true, the server returns 0.
 	virtual void Stub_92() = 0;
 
-	// The water impulse renderer calls it. Empty in the client and the server.
-	virtual void Stub_93() = 0;
+	// Named by what it does: the water impulse renderer passes one record per particle (position, radius, magnitude, shape, wind speed, wobble, radial wind flag). Empty in the client and the server.
+	virtual void AddWaterImpulse( const void *pImpulse ) = 0;
 
 	// The client looks its argument up as a global symbol and returns the index found (0 without one).
 	virtual void Stub_94() = 0;
@@ -383,8 +386,8 @@ public:
 	virtual void DebugDrawLine( Vector vecOrigin, Vector vecDest, int r, int g, int b, bool bNoDepthTest, float flDuration ) = 0;
 
 	// The client returns the debug name of the entity behind the handle its argument gives, "None" without
-	// one; the server returns "None".
-	virtual void Stub_96() = 0;
+	// Named by what it does: the debug name of the entity behind the handle its argument gives (the argument answers the handle through its second virtual), "None" without one and in the server.
+	virtual CUtlString GetEntityDebugName( const void *pEntityRef ) = 0;
 
 	// The model renderer passes a model name and uses what it returns; the client passes the string on to a
 	// lookup of its own.

@@ -22,11 +22,11 @@ abstract_class ITempEntsSystem
 public:
 	virtual bool SuppressTE( IRecipientFilter &filter ) = 0;
 
-	// Empty in the server.
-	virtual void Stub_1() = 0;
+	// Empty on the server
+	virtual void SuppressEffectsSounds( bool bSuppress ) = 0;
 
-	// Returns false in the server.
-	virtual bool Stub_2() const = 0;
+	// False on the server
+	virtual bool IsSuppressingEffectsSounds() const = 0;
 };
 
 #endif // ITEMPENTS_H
