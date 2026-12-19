@@ -150,7 +150,7 @@ public:
 	virtual const IPhysicsBody *GetBody( int nIndex ) const = 0;
 	virtual bool HasBody( const IPhysicsBody *pBody ) const = 0;
 	virtual IPhysicsBody *AddBody() = 0;
-	virtual IPhysicsBody *AddBody( const Vector &vPosition, const Quaternion &qOrientation, float flScale ) = 0;
+	virtual IPhysicsBody *AddBody( const Vector &vPosition, const Quat &qOrientation, float flScale ) = 0;
 	virtual void RemoveBody( IPhysicsBody *pBody ) = 0;
 	// Named by what it does
 	virtual int GetActiveBodyCount() const = 0;

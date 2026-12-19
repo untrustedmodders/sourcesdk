@@ -17,6 +17,7 @@
 #include "mathlib/transform.h"
 #include "schemasystem/schematypes.h"
 #include "vphysics2/physicsjointdesc.h"
+#include "vphysics2/quat.h"
 
 class IVPhysics2World;
 class IPhysicsBody;
@@ -84,20 +85,20 @@ public:
 
 	// Named by what they do: orientation of the joint frame on each body, world space and
 	// local
-	virtual Quaternion GetBasis1() const = 0;
-	virtual Quaternion GetLocalBasis1() const = 0;
-	virtual void SetLocalBasis1( const Quaternion &qBasis ) = 0;
-	virtual Quaternion GetBasis2() const = 0;
-	virtual Quaternion GetLocalBasis2() const = 0;
-	virtual void SetLocalBasis2( const Quaternion &qBasis ) = 0;
+	virtual Quat GetBasis1() const = 0;
+	virtual Quat GetLocalBasis1() const = 0;
+	virtual void SetLocalBasis1( const Quat &qBasis ) = 0;
+	virtual Quat GetBasis2() const = 0;
+	virtual Quat GetLocalBasis2() const = 0;
+	virtual void SetLocalBasis2( const Quat &qBasis ) = 0;
 
 	// Named by what they do: the anchor and basis accessors above by body index (0 or 1)
 	virtual Vector GetAnchor( int nIndex ) const = 0;
 	virtual Vector GetLocalAnchor( int nIndex ) const = 0;
 	virtual void SetLocalAnchor( int nIndex, const Vector &vAnchor ) = 0;
-	virtual Quaternion GetBasis( int nIndex ) const = 0;
-	virtual Quaternion GetLocalBasis( int nIndex ) const = 0;
-	virtual void SetLocalBasis( int nIndex, const Quaternion &qBasis ) = 0;
+	virtual Quat GetBasis( int nIndex ) const = 0;
+	virtual Quat GetLocalBasis( int nIndex ) const = 0;
+	virtual void SetLocalBasis( int nIndex, const Quat &qBasis ) = 0;
 
 	// Named by what it does: tests the free linear and angular axes of the joint (and, with
 	// a body, the masses and mass priorities of the two bodies) against the flags

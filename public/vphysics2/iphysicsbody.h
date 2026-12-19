@@ -15,7 +15,7 @@
 #include "tier0/utlvector.h"
 #include "tier0/utlsortvector.h"
 #include "mathlib/vector.h"
-#include "mathlib/fltx4.h"
+#include "vphysics2/quat.h"
 #include "schemasystem/schematypes.h"
 #include "vphysics2/rnqueries.h"
 
@@ -198,9 +198,9 @@ public:
 	virtual void ResetInertiaScaleInv() = 0;
 	virtual void SetPosition( const Vector &vPosition ) = 0;
 	virtual Vector GetPosition() const = 0;
-	virtual void SetOrientation( const Quaternion &qOrientation ) = 0;
-	virtual Quaternion GetOrientation() const = 0;
-	virtual void SetTransform( const Vector &vPosition, const Quaternion &qOrientation ) = 0;
+	virtual void SetOrientation( const Quat &qOrientation ) = 0;
+	virtual Quat GetOrientation() const = 0;
+	virtual void SetTransform( const Vector &vPosition, const Quat &qOrientation ) = 0;
 	virtual matrix3x4_t GetTransform() const = 0;
 
 	// Sets the transform from a CTransform
@@ -214,9 +214,9 @@ public:
 	virtual Vector TransformPointToLocal( const Vector &vPoint ) const = 0;
 	virtual Vector TransformPointToParent( const Vector &vPoint ) const = 0;
 
-	// Named by what they do: SIMD forms of TransformVectorToLocal / TransformVectorToParent
-	virtual fltx4 TransformVectorToLocalSIMD( const fltx4 &vVector ) const = 0;
-	virtual fltx4 TransformVectorToParentSIMD( const fltx4 &vVector ) const = 0;
+	// Named by what they do: an orientation turned into the frame of the body and back
+	virtual Quat TransformOrientationToLocal( const Quat &qOrientation ) const = 0;
+	virtual Quat TransformOrientationToParent( const Quat &qOrientation ) const = 0;
 	virtual void SetLinearVelocity( const Vector &vVelocity ) = 0;
 	virtual void AddLinearVelocity( const Vector &vVelocity ) = 0;
 	virtual Vector GetLinearVelocity() const = 0;
@@ -294,7 +294,7 @@ public:
 
 	// Does nothing
 	virtual void Stub_120() = 0;
-	virtual void SetShadowTarget( const Vector &vPosition, const Quaternion &qOrientation, float flTimeToArrive ) = 0;
+	virtual void SetShadowTarget( const Vector &vPosition, const Quat &qOrientation, float flTimeToArrive ) = 0;
 
 	// Returns 0
 	virtual float Stub_122() = 0;

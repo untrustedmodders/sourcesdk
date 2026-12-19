@@ -12,6 +12,7 @@
 
 #include "tier0/platform.h"
 #include "mathlib/vector.h"
+#include "vphysics2/quat.h"
 
 class Quaternion;
 class QAngle;
@@ -25,11 +26,11 @@ public:
 	virtual ~IPhysicsShadowController() {}
 
 	// Named by what they do: current target of the controller; either pointer may be null
-	virtual void GetTargetPosition( Vector *pPosition, Quaternion *pOrientation ) const = 0;
+	virtual void GetTargetPosition( Vector *pPosition, Quat *pOrientation ) const = 0;
 	virtual void GetTargetPosition( Vector *pPosition, QAngle *pAngles ) const = 0;
 
 	// Named by what they do: sets the target and the time to reach it
-	virtual void Update( const Vector &vPosition, const Quaternion &qOrientation, float flTimeOffset ) = 0;
+	virtual void Update( const Vector &vPosition, const Quat &qOrientation, float flTimeOffset ) = 0;
 	virtual void Update( const Vector &vPosition, const QAngle &angles, float flTimeOffset ) = 0;
 
 	// Do nothing
